@@ -27,6 +27,8 @@ import {
 import { CacheInvalidationService } from "../cache/cache-invalidation.service";
 import type { SessionEvent } from "./sessions.events";
 
+const DEALER_MANAGE_MIN_OTHERS = 3;
+
 export interface SessionDto {
   id: string;
   playedDate: string;
@@ -518,6 +520,7 @@ export class SessionsService {
           "Only the session creator can add other players",
         );
       }
+      await this.assertDealerManageAllowed(session);
       playerId = input.playerId;
     } else {
       throw new BadRequestException("Must provide playerId or self");
@@ -583,6 +586,65 @@ export class SessionsService {
     });
 
     return dto;
+  }
+
+  // Anti-abuse: a dealer may only add/remove others once enough non-dealer
+  // members joined on their own.
+  private async assertDealerManageAllowed(session: Session): Promise<void> {
+    const others = await this.sessionPlayers
+      .createQueryBuilder("sp")
+      .where("sp.session_id = :sid", { sid: session.id })
+      .andWhere("sp.player_id <> :creator", { creator: session.createdBy })
+      .getCount();
+    if (others < DEALER_MANAGE_MIN_OTHERS) {
+      throw new ForbiddenException(
+        `Dealer can manage players only when at least ${DEALER_MANAGE_MIN_OTHERS} other players have joined`,
+      );
+    }
+  }
+
+  async removePlayer(
+    sessionId: string,
+    sessionPlayerId: string,
+    user: AuthedUser,
+  ): Promise<void> {
+    const session = await this.loadSessionForDomain(sessionId, user.domain);
+    if (session.isLocked) {
+      throw new BadRequestException("Session is locked");
+    }
+    if (session.createdBy !== user.userId) {
+      throw new ForbiddenException(
+        "Only the session creator can remove players",
+      );
+    }
+    const sp = await this.sessionPlayers.findOne({
+      where: { id: sessionPlayerId, sessionId },
+    });
+    if (!sp) throw new NotFoundException("Session player not found");
+    if (sp.playerId === session.createdBy) {
+      throw new BadRequestException("Dealer cannot remove themselves");
+    }
+    await this.assertDealerManageAllowed(session);
+
+    await this.sessionPlayers.delete({ id: sessionPlayerId, sessionId });
+    this.logger.log(
+      JSON.stringify({
+        event: "player.removed_by_creator",
+        sessionId,
+        sessionPlayerId,
+        targetPlayerId: sp.playerId,
+        actorId: user.userId,
+        domain: session.domain,
+        at: new Date().toISOString(),
+      }),
+    );
+    await this.emit({
+      type: "session.player_removed",
+      domain: session.domain,
+      sessionId,
+      sessionPlayerId,
+      playerId: sp.playerId,
+    });
   }
 
   async updateChips(

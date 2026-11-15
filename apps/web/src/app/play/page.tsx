@@ -87,6 +87,22 @@ export default function PlayPage() {
     enabled: isLoggedIn,
   });
 
+  const [joiningId, setJoiningId] = useState<string | null>(null);
+  const joinAndOpen = async (sessionId: string) => {
+    setJoiningId(sessionId);
+    try {
+      await api.post(`/sessions/${sessionId}/players`, { self: true });
+    } catch (err) {
+      // Already joined (e.g. race with another tab) — just open the session.
+      if (!(err instanceof ApiError && err.status === 400)) {
+        setJoiningId(null);
+        setError({ message: err instanceof Error ? err.message : String(err) });
+        return;
+      }
+    }
+    router.push(`/session/${sessionId}`);
+  };
+
   const createSession = async () => {
     if (!player) return;
     const data = await api.post<Session>("/sessions", { buyIn });
@@ -141,11 +157,11 @@ export default function PlayPage() {
               const playerIds = s.playerIds ?? [];
               const isJoined = player ? playerIds.includes(player.id) : false;
               return (
-                <Link
+                <div
                   key={s.id}
-                  href={`/session/${s.id}`}
-                  className="flex min-h-[52px] items-center justify-between rounded-xl border border-green-500/30 bg-green-500/5 px-3 py-2.5 transition-all duration-150 active:scale-[0.98] active:border-green-500/60"
+                  className="flex min-h-[52px] items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 px-3 py-2.5"
                 >
+                  <Link href={`/session/${s.id}`} className="flex min-w-0 flex-1 items-center active:opacity-70">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{localDate(s.createdAt)}</span>
@@ -172,10 +188,23 @@ export default function PlayPage() {
                       )}
                     </div>
                   </div>
-                  <svg className="ml-2 h-4 w-4 flex-shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
+                  </Link>
+                  {isJoined ? (
+                    <Link href={`/session/${s.id}`} aria-label={t("session.joined")} className="flex min-h-11 min-w-11 items-center justify-center text-muted">
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => joinAndOpen(s.id)}
+                      disabled={joiningId !== null}
+                      className="min-h-11 flex-shrink-0 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-contrast transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
+                    >
+                      {t("session.joinSession")}
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -243,7 +272,11 @@ export default function PlayPage() {
         ) : (
           <button
             onClick={() => setShowCreateForm(true)}
-            className="min-h-11 w-full rounded-xl bg-accent px-4 py-3 font-semibold text-accent-contrast transition-all duration-150 active:scale-[0.97]"
+            className={`min-h-11 w-full rounded-xl px-4 py-3 font-semibold transition-all duration-150 active:scale-[0.97] ${
+              activeSessions.length > 0
+                ? "border border-card-border text-muted"
+                : "bg-accent text-accent-contrast"
+            }`}
           >
             {t("leaderboard.newSession")}
           </button>

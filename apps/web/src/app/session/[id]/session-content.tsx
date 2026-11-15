@@ -257,6 +257,8 @@ function SessionContent() {
   const [reEditingSpIds, setReEditingSpIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<{ message: string; status?: number } | null>(null);
+  const [showAddPicker, setShowAddPicker] = useState(false);
+  const [domainPlayers, setDomainPlayers] = useState<Player[] | null>(null);
   const [locking, setLocking] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
@@ -363,6 +365,13 @@ function SessionContent() {
               ? String(data.sessionPlayer.chipsEnd)
               : "",
         }));
+      },
+      "session.player_removed": (data) => {
+        setPlayers((prev) => prev.filter((p) => p.id !== data.sessionPlayerId));
+        setLocalChips((prev) => {
+          const { [data.sessionPlayerId]: _removed, ...rest } = prev;
+          return rest;
+        });
       },
       "session.chips_updated": (data) => {
         // Skip echo of our own action — UI already reflects it, and re-applying
@@ -518,6 +527,38 @@ function SessionContent() {
   const actualTotal = players.reduce((sum, p) => sum + (parseInt(localChips[p.id] ?? "", 10) || 0), 0);
   const allChipsEntered = players.length > 0 && players.every((p) => (localChips[p.id] ?? "").trim() !== "");
   const isValid = players.length >= 2 && allChipsEntered && actualTotal === expectedTotal;
+
+  const otherCount = players.filter((p) => p.playerId !== session.createdBy).length;
+  const canManagePlayers =
+    isCreator &&
+    !!session &&
+    !session.isLocked &&
+    otherCount >= 3;
+
+  const openAddPicker = async () => {
+    const all = await api.get<Player[]>("/players");
+    setDomainPlayers(all);
+  };
+
+  const addOtherPlayer = async (playerId: string) => {
+    if (!session || !playerId) return;
+    try {
+      await api.post(`/sessions/${session.id}/players`, { playerId });
+      await fetchSession();
+    } catch (e) {
+      setLockError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const removePlayer = async (spId: string) => {
+    if (!session || !window.confirm(t("session.manage.removeConfirm"))) return;
+    try {
+      await api.delete(`/sessions/${session.id}/players/${spId}`);
+      await fetchSession();
+    } catch (e) {
+      setLockError(e instanceof Error ? e.message : String(e));
+    }
+  };
   const existingPlayerIds = new Set(players.map((p) => p.playerId));
 
   // Sorted by chipsEnd desc for results, by Elo desc for open sessions
@@ -886,6 +927,9 @@ function SessionContent() {
             {t("session.joinSession")}
           </button>
           <p className="mt-1.5 text-center text-xs text-muted italic">{t("session.joinHype")}</p>
+          {isCreator && (
+            <p className="mt-1 text-center text-xs text-muted">{t("session.dealerHint")}</p>
+          )}
         </div>
       )}
 
@@ -896,8 +940,43 @@ function SessionContent() {
             <h2 className="text-sm font-semibold text-muted">
               {t("session.fighters")} ({players.length})
             </h2>
-            <span className="text-xs text-muted italic">{t("session.sortedByElo")}</span>
+            {canManagePlayers ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!domainPlayers) openAddPicker();
+                  setShowAddPicker((v) => !v);
+                }}
+                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-accent active:scale-[0.97]"
+              >
+                {showAddPicker ? "✕" : "＋"} {t("session.manage.addPlayer")}
+              </button>
+            ) : (
+              <span className="text-xs text-muted italic">{t("session.sortedByElo")}</span>
+            )}
           </div>
+        )}
+        {canManagePlayers && showAddPicker && !session.isLocked && (
+          <select
+            className="mb-2 min-h-11 w-full rounded-xl border border-card-border bg-card px-3 text-sm"
+            value=""
+            onChange={(e) => {
+              addOtherPlayer(e.target.value);
+              setShowAddPicker(false);
+            }}
+          >
+            <option value="">{t("session.manage.pick")}</option>
+            {(domainPlayers ?? [])
+              .filter((dp) => !players.some((p) => p.playerId === dp.id))
+              .map((dp) => (
+                <option key={dp.id} value={dp.id}>{dp.name}</option>
+              ))}
+          </select>
+        )}
+        {!session.isLocked && players.length === 0 && (
+          <p className="rounded-xl border border-dashed border-card-border px-4 py-6 text-center text-sm text-muted">
+            {t("session.empty")}
+          </p>
         )}
         <div className="space-y-2">
         {resultPlayers.map((sp, i) => {
@@ -1065,21 +1144,31 @@ function SessionContent() {
                     onReEdit={() => startReEdit(sp.id)}
                   />
                 )}
+                {canManagePlayers && sp.playerId !== session.createdBy && (
+                  <button
+                    type="button"
+                    onClick={() => removePlayer(sp.id)}
+                    aria-label={t("session.manage.remove")}
+                    className="ml-2 min-h-11 min-w-11 flex-shrink-0 rounded-lg text-red-400 active:scale-[0.97]"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
         </div>
+        {isCreator && !session.isLocked && !canManagePlayers && otherCount > 0 && (
+          <p className="mt-2 text-center text-xs text-muted">
+            {t("session.manage.need").replace("{n}", String(3 - otherCount))}
+          </p>
+        )}
       </div>
 
       {/* Actions */}
       {!session.isLocked && (
         <div className="mt-4 space-y-2">
-          {canJoin && isCreator && (
-            <div className="rounded-xl border border-card-border bg-card px-4 py-3 text-center text-sm text-muted">
-              {t("session.dealerHint")}
-            </div>
-          )}
           {isCreator && players.length >= 2 && (
             <>
               {/* MC persona picker — collapsed by default; expands to show all

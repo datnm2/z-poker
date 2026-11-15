@@ -52,7 +52,8 @@ export class CacheInvalidationService implements OnModuleInit, OnModuleDestroy {
         ]);
         return;
       }
-      case "session.player_joined": {
+      case "session.player_joined":
+      case "session.player_removed": {
         const { domain, sessionId } = event;
         await Promise.all([
           this.cache.del(CacheKeys.sessionsActive(domain)),

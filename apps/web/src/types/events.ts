@@ -54,6 +54,13 @@ export type SessionEvent =
       sessionPlayer: SessionPlayerWithPlayer;
     }
   | {
+      type: "session.player_removed";
+      domain: string;
+      sessionId: string;
+      sessionPlayerId: string;
+      playerId: string;
+    }
+  | {
       type: "session.chips_updated";
       domain: string;
       sessionId: string;

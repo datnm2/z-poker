@@ -18,6 +18,13 @@ export type SessionEvent =
       sessionPlayer: SessionPlayerDto;
     }
   | {
+      type: "session.player_removed";
+      domain: string;
+      sessionId: string;
+      sessionPlayerId: string;
+      playerId: string;
+    }
+  | {
       type: "session.chips_updated";
       domain: string;
       sessionId: string;
@@ -91,6 +98,7 @@ export class SessionsEventsService {
   private static readonly DOMAIN_TYPES: ReadonlySet<SessionEvent["type"]> = new Set([
     "session.created",
     "session.player_joined",
+    "session.player_removed",
     "session.locked",
     "player.stack_updated",
     "season.reset",

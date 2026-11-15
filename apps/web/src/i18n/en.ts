@@ -161,6 +161,12 @@ export const en = {
   "session.dealer": "Dealer",
   "session.dealerHint":
     "Or stay as Dealer — you can edit chips & lock without joining",
+  "session.manage.addPlayer": "Add player",
+  "session.manage.pick": "Pick a player…",
+  "session.manage.remove": "Remove",
+  "session.manage.removeConfirm": "Remove this player from the session?",
+  "session.manage.need": "{n} more player(s) needed before the dealer can add/remove players",
+  "session.empty": "No one yet — waiting for players to join",
   "session.fighters": "Fighters",
   "session.sortedByElo": "sorted by Elo",
   "session.joinHype":

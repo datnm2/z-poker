@@ -160,6 +160,12 @@ export const vi = {
   "session.dealer": "Dealer",
   "session.dealerHint":
     "Hoặc đứng Dealer — bạn vẫn sửa chip & khóa phiên mà không cần tham gia",
+  "session.manage.addPlayer": "Thêm người chơi",
+  "session.manage.pick": "Chọn người chơi…",
+  "session.manage.remove": "Xoá",
+  "session.manage.removeConfirm": "Xoá người chơi này khỏi phiên?",
+  "session.manage.need": "Cần thêm {n} người nữa để dealer thêm/xoá người chơi",
+  "session.empty": "Chưa có ai — chờ mọi người vào",
   "session.fighters": "Chiến binh",
   "session.sortedByElo": "xếp theo Elo",
   "session.highlights.title": "🎬 Highlights của ván",

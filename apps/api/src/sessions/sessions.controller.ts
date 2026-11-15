@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -145,6 +146,17 @@ export class SessionsController {
     @Body() body: AddPlayerDto,
   ) {
     return this.sessionsService.addPlayer(id, user, body);
+  }
+
+  @Delete(":id/players/:spId")
+  @Throttle({ write: { limit: 30, ttl: 60_000 } })
+  async removePlayer(
+    @CurrentUser() user: AuthedUser,
+    @Param("id") id: string,
+    @Param("spId") spId: string,
+  ) {
+    await this.sessionsService.removePlayer(id, spId, user);
+    return { ok: true };
   }
 
   @Patch(":id/players/:spId")
