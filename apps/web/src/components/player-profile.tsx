@@ -1,29 +1,17 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import { Loading } from "@/components/loading";
 import { ErrorState } from "@/components/error-state";
 import { ChipStackCard, type PlayerStack } from "@/components/chip-stack-card";
 import { ApiError } from "@/lib/api";
+import { HISTORY_LIMIT, winRecord } from "@/lib/stats";
 import type { Player } from "@/types/database";
 import { getEloTier, getDivisionInfo, ELO_TIERS } from "@/lib/ranks";
-
-interface SessionRecord {
-  id: string;
-  sessionId: string;
-  chipsEnd: number | null;
-  eloBefore: number | null;
-  eloAfter: number | null;
-  session: {
-    id: string;
-    buyIn: number;
-    isLocked: boolean;
-    lockedAt: string | null;
-  };
-}
+import { ProfileCard } from "@/components/profile/profile-card";
+import { RecentSessions, type SessionRecord } from "@/components/profile/recent-sessions";
 
 interface PlayerWithRank extends Player {
   rank: number | null;
@@ -31,9 +19,11 @@ interface PlayerWithRank extends Player {
 
 export function PlayerProfile({
   playerId,
+  name,
 }: {
   playerId: string;
-  isOwnProfile?: boolean;
+  /** Overrides the fetched name, so a rename shows immediately. */
+  name?: string;
 }) {
   const { t } = useI18n();
   const { api } = useAuth();
@@ -49,7 +39,7 @@ export function PlayerProfile({
     try {
       const [p, history, st] = await Promise.all([
         api.get<PlayerWithRank>(`/players/${playerId}`),
-        api.get<SessionRecord[]>(`/players/${playerId}/history?limit=90`),
+        api.get<SessionRecord[]>(`/players/${playerId}/history?limit=${HISTORY_LIMIT}`),
         api.get<PlayerStack>(`/players/${playerId}/stack`).catch(() => null),
       ]);
       setStack(st);
@@ -86,11 +76,7 @@ export function PlayerProfile({
     );
   }
 
-  const lockedSessions = sessions.filter((s) => s.session.isLocked && s.chipsEnd != null);
-  const totalGames = lockedSessions.length;
-  const wins = lockedSessions.filter((s) => s.chipsEnd! > s.session.buyIn).length;
-  const winRate =
-    totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+  const { wins, total: totalGames } = winRecord(sessions);
 
   const eloEntries = sessions
     .filter((s) => s.eloAfter != null)
@@ -120,43 +106,11 @@ export function PlayerProfile({
 
   const tier = getEloTier(player.elo);
   const divInfo = getDivisionInfo(player.elo);
-  const tierStars = divInfo.stars > 0 ? "★".repeat(divInfo.stars) + "☆".repeat(3 - divInfo.stars) : null;
-
   return (
     <div>
-      {/* Player info */}
-      <div className="text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent text-2xl font-bold text-accent-contrast overflow-hidden">
-          {player.avatarUrl ? (
-            <img src={player.avatarUrl} alt="" className="h-full w-full object-cover" />
-          ) : (
-            player.name.charAt(0).toUpperCase()
-          )}
-        </div>
-        <h1 className="mt-3 text-xl font-bold">{player.name}</h1>
-        <div className={`mt-1 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-sm font-semibold ${tier.bgClass} ${tier.colorClass} ${tier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`}>
-          <span>{tier.icon}</span>
-          <span>{t(tier.key)}</span>
-          {tierStars && (
-            <span className="ml-1 tracking-tight">
-              <span className={tier.colorClass}>{tierStars.slice(0, divInfo.stars)}</span>
-              <span className="opacity-25">{tierStars.slice(divInfo.stars)}</span>
-            </span>
-          )}
-        </div>
-        {player.jackpot > 0 && (
-          <div className="mt-2 flex justify-center">
-            <div className="flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-gradient-to-r from-amber-500/30 to-yellow-500/20 px-4 py-1 text-xs font-black text-amber-400 shadow-[0_0_15px_-3px_rgba(251,191,36,0.4)] animate-pulse-glow">
-              <span className="text-sm">💰</span>
-              <span className="uppercase tracking-wider">{t("session.jackpotTotal")}:</span>
-              <span className="text-sm tabular-nums">{player.jackpot}</span>
-            </div>
-          </div>
-        )}
-        <p className="mt-2 text-sm text-muted">
-          {player.email.replace(/^(.{2})[^@]+(@.+)$/, "$1***$2")}
-        </p>
-      </div>
+      <ProfileCard player={player} name={name ?? player.name} wins={wins} totalGames={totalGames} />
+
+      <RecentSessions key={`recent-${playerId}`} sessions={sessions} />
 
       {/* Rank progress card */}
       {divInfo.eloToNext !== null && (() => {
@@ -173,11 +127,11 @@ export function PlayerProfile({
               .replace("{n}", String(divInfo.eloToNext))
               .replace("{stars}", targetStars);
         return (
-          <div className="mt-4 rounded-xl border border-card-border bg-card p-3">
+          <div className="mt-6 rounded-2xl bg-card p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-muted">{t("profile.rankProgress")}</span>
             </div>
-            <div className="relative h-7 w-full overflow-hidden rounded-md bg-slate-800/80 ring-1 ring-inset ring-white/5">
+            <div className="relative h-7 w-full overflow-hidden rounded-md bg-[#1a2f21] ring-1 ring-inset ring-white/5">
               <div
                 className={`absolute inset-y-0 left-0 rounded-md ${tier.fillClass} animate-bar-fill`}
                 style={{
@@ -215,51 +169,27 @@ export function PlayerProfile({
         );
       })()}
 
-      {/* Stats */}
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        {[
-          { label: t("session.elo"), value: player.elo, sub: null as string | null },
-          {
-            label: t("profile.winRate"),
-            value: `${winRate}%`,
-            sub: totalGames > 0 ? `${wins}/${totalGames}` : null,
-          },
-          { label: t("profile.rank"), value: player.rank ? `#${player.rank}` : "-", sub: null },
-        ].map((s) => (
-          <div
-            key={s.label}
-            className="rounded-xl border border-card-border bg-card p-3 text-center"
-          >
-            <div className="text-lg font-bold text-accent">{s.value}</div>
-            <div className="text-xs text-muted">
-              {s.label}
-              {s.sub && <span className="tabular-nums"> ({s.sub})</span>}
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* Elo chart */}
       {eloHistory.length > 1 && (
         <div className="mt-6">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-muted">
+            <h2 className="text-lg font-bold">
               {t("profile.eloHistory")}
             </h2>
             <div className="flex items-center gap-1.5">
               {peakElo != null && (
-                <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                <span className="rounded-full bg-success-surface px-2 py-0.5 text-[10px] font-bold text-success">
                   📈 {t("profile.peak")} {peakElo}
                 </span>
               )}
               {showLowest && lowestElo != null && (
-                <span className="rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] font-bold text-red-400">
+                <span className="rounded-full bg-danger-surface px-2 py-0.5 text-[10px] font-bold text-danger">
                   📉 {t("profile.lowest")} {lowestElo}
                 </span>
               )}
             </div>
           </div>
-          <div className="rounded-xl border border-card-border bg-card p-4">
+          <div className="rounded-2xl bg-card p-4">
            <div
             className="relative select-none"
             style={{ touchAction: "pan-y" }}
@@ -293,8 +223,8 @@ export function PlayerProfile({
                 <svg viewBox="0 0 300 100" className="w-full" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="eloArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#d946ef" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#d946ef" stopOpacity="0" />
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
                     </linearGradient>
                   </defs>
 
@@ -329,7 +259,7 @@ export function PlayerProfile({
                   <polyline
                     points={polyStr}
                     fill="none"
-                    stroke="#d946ef"
+                    stroke="var(--accent)"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -344,7 +274,7 @@ export function PlayerProfile({
                     const isLowest = i === lowestIdx;
                     const isCurrent = i === lastIdx;
                     const isHighlight = isPeak || isLowest;
-                    const ringColor = isPeak ? "#34d399" : isLowest ? "#f87171" : "#d946ef";
+                    const ringColor = isPeak ? "#34d399" : isLowest ? "#f87171" : "var(--accent)";
                     return (
                       <g key={i}>
                         {isHighlight && (
@@ -354,7 +284,7 @@ export function PlayerProfile({
                           cx={p.x}
                           cy={p.y}
                           r={isHighlight ? 3 : isCurrent ? 3.5 : 2.5}
-                          fill={isPeak ? "#34d399" : isLowest ? "#f87171" : "#d946ef"}
+                          fill={isPeak ? "#34d399" : isLowest ? "#f87171" : "var(--accent)"}
                         />
                       </g>
                     );
@@ -367,7 +297,7 @@ export function PlayerProfile({
                       cy={points[lastIdx].y}
                       r="3"
                       fill="none"
-                      stroke="#d946ef"
+                      stroke="var(--accent)"
                       strokeWidth="1.5"
                       vectorEffect="non-scaling-stroke"
                     >
@@ -386,11 +316,11 @@ export function PlayerProfile({
               const yPctFor = (elo: number) => 96 - ((elo - eloMin) / eloRange) * 92;
               if (peakElo != null) {
                 const i = eloHistory.indexOf(peakElo);
-                labels.push({ elo: peakElo, xPct: xPctFor(i), yPct: yPctFor(peakElo), place: "top", color: "text-emerald-400" });
+                labels.push({ elo: peakElo, xPct: xPctFor(i), yPct: yPctFor(peakElo), place: "top", color: "text-success" });
               }
               if (showLowest && lowestElo != null) {
                 const i = eloHistory.indexOf(lowestElo);
-                labels.push({ elo: lowestElo, xPct: xPctFor(i), yPct: yPctFor(lowestElo), place: "bottom", color: "text-red-400" });
+                labels.push({ elo: lowestElo, xPct: xPctFor(i), yPct: yPctFor(lowestElo), place: "bottom", color: "text-danger" });
               }
               return labels.map((l) => (
                 <span
@@ -418,7 +348,7 @@ export function PlayerProfile({
                     style={{ left: `${xPct}%` }}
                   />
                   <span
-                    className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-fuchsia-500"
+                    className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-accent"
                     style={{ left: `${xPct}%`, top: `${yPct}%` }}
                   />
                   <div
@@ -436,7 +366,7 @@ export function PlayerProfile({
                     <div className="font-bold tabular-nums text-accent">{e.elo}</div>
                     {e.change != null && (
                       <div
-                        className={`tabular-nums ${e.change > 0 ? "text-emerald-400" : e.change < 0 ? "text-red-400" : "text-muted"}`}
+                        className={`tabular-nums ${e.change > 0 ? "text-success" : e.change < 0 ? "text-danger" : "text-muted"}`}
                       >
                         {e.change > 0 ? "+" : ""}
                         {e.change} {t("stack.thisGame")}
@@ -454,119 +384,6 @@ export function PlayerProfile({
       {/* Chip stack */}
       <ChipStackCard key={playerId} playerId={playerId} initial={stack} />
 
-      {/* Recent sessions */}
-      {sessions.length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-sm font-semibold text-muted">
-            {t("profile.recentSessions")}
-          </h2>
-          <div className="space-y-2">
-            {sessions.map((s) => {
-              const delta =
-                s.eloAfter != null && s.eloBefore != null
-                  ? s.eloAfter - s.eloBefore
-                  : null;
-
-              // Outcome badge — derived from chipsEnd vs buyIn
-              let outcome: { icon: string; labelKey: "profile.resultWin" | "profile.resultLose" | "profile.resultBroke" | "profile.resultBreakeven"; color: string } | null = null;
-              if (s.chipsEnd != null) {
-                const d = s.chipsEnd - s.session.buyIn;
-                if (s.chipsEnd === 0) outcome = { icon: "💸", labelKey: "profile.resultBroke", color: "text-red-400" };
-                else if (d > 0) outcome = { icon: "📈", labelKey: "profile.resultWin", color: "text-green-400" };
-                else if (d === 0) outcome = { icon: "⚖️", labelKey: "profile.resultBreakeven", color: "text-yellow-400" };
-                else outcome = { icon: "📉", labelKey: "profile.resultLose", color: "text-orange-400" };
-              }
-
-              // Tier / division change
-              const tierChanged =
-                s.eloBefore != null && s.eloAfter != null &&
-                getEloTier(s.eloBefore).key !== getEloTier(s.eloAfter).key;
-              const newTier = s.eloAfter != null ? getEloTier(s.eloAfter) : null;
-              const isRankUp = s.eloBefore != null && s.eloAfter != null && s.eloAfter > s.eloBefore;
-
-              // Division change within the same tier (sao tăng/giảm)
-              let divisionChange: { up: boolean; toStars: number; tier: ReturnType<typeof getEloTier> } | null = null;
-              if (!tierChanged && s.eloBefore != null && s.eloAfter != null) {
-                const beforeDiv = getDivisionInfo(s.eloBefore);
-                const afterDiv = getDivisionInfo(s.eloAfter);
-                if (beforeDiv.stars > 0 && afterDiv.stars > 0 && beforeDiv.stars !== afterDiv.stars) {
-                  divisionChange = {
-                    up: afterDiv.stars > beforeDiv.stars,
-                    toStars: afterDiv.stars,
-                    tier: getEloTier(s.eloAfter),
-                  };
-                }
-              }
-
-              return (
-                <Link
-                  key={s.id}
-                  href={`/session/${s.sessionId}`}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-card-border bg-card p-3 transition-all duration-150 hover:border-accent/30 active:scale-[0.98] active:border-accent/50"
-                >
-                  <div className="min-w-0 flex-1">
-                    {s.session.lockedAt && (
-                      <div className="text-sm font-medium">
-                        {new Date(s.session.lockedAt).toLocaleDateString()}
-                        <span className="ml-1.5 text-xs font-normal text-muted">
-                          {new Date(s.session.lockedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                      </div>
-                    )}
-                    <div className="text-xs text-muted">
-                      {t("session.buyIn")}: {s.session.buyIn}
-                      {" · "}
-                      {t("session.chips")}: {s.chipsEnd ?? "-"}
-                    </div>
-                    {(outcome || tierChanged || divisionChange) && (
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        {outcome && (
-                          <span className={`text-[10px] font-semibold ${outcome.color}`}>
-                            {outcome.icon} {t(outcome.labelKey)}
-                          </span>
-                        )}
-                        {tierChanged && newTier && (
-                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${newTier.bgClass} ${newTier.colorClass} ${newTier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`}>
-                            {isRankUp ? "⬆" : "⬇"} {newTier.icon} {t(newTier.key)}
-                          </span>
-                        )}
-                        {!tierChanged && divisionChange && (
-                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${divisionChange.tier.bgClass} ${divisionChange.tier.colorClass} ${divisionChange.tier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`}>
-                            {divisionChange.up ? "⬆" : "⬇"}{" "}
-                            <span className={divisionChange.tier.colorClass}>
-                              {"★".repeat(divisionChange.toStars)}
-                            </span>
-                            <span className="opacity-25">{"★".repeat(3 - divisionChange.toStars)}</span>
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-shrink-0 items-center gap-1.5">
-                    {delta != null ? (
-                      <span
-                        className={`text-sm font-bold ${
-                          delta >= 0 ? "text-green-400" : "text-red-400"
-                        }`}
-                      >
-                        {delta >= 0 ? "+" : ""}
-                        {delta}
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-xs font-medium text-green-400">
-                        {t("session.open")}
-                      </span>
-                    )}
-                    <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

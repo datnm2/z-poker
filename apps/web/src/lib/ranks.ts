@@ -30,9 +30,9 @@ export const ELO_TIERS: EloTier[] = [
   {
     key: "rank.predator",
     icon: "🦈",
-    colorClass: "text-red-600",
-    bgClass: "bg-red-600/15",
-    fillClass: "bg-red-600",
+    colorClass: "text-red-400",
+    bgClass: "bg-red-500/20",
+    fillClass: "bg-red-500",
     minElo: 1335,
     maxElo: 1425,
     hasDivisions: true,
@@ -143,28 +143,28 @@ export function getStreakStyle(streak: number): StreakStyle | null {
   if (streak >= 3) {
     return {
       label: "W".repeat(Math.min(streak, cap)),
-      classes: "border-amber-400/50 bg-amber-400/15 text-amber-300 tracking-[0.2em]",
+      classes: "border-gold/50 bg-gold/15 text-gold tracking-[0.2em]",
       isHot: true,
     };
   }
   if (streak === 2) {
     return {
       label: "WW",
-      classes: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300 tracking-[0.2em]",
+      classes: "border-success/40 bg-success-surface text-success tracking-[0.2em]",
       isHot: true,
     };
   }
   if (streak <= -3) {
     return {
       label: "L".repeat(Math.min(Math.abs(streak), cap)),
-      classes: "border-red-400/50 bg-red-400/15 text-red-300 tracking-[0.2em]",
+      classes: "border-danger/50 bg-danger-surface text-danger tracking-[0.2em]",
       isHot: false,
     };
   }
   if (streak === -2) {
     return {
       label: "LL",
-      classes: "border-red-400/30 bg-red-400/10 text-red-400 tracking-[0.2em]",
+      classes: "border-danger/30 bg-danger-surface text-danger tracking-[0.2em]",
       isHot: false,
     };
   }

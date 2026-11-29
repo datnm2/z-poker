@@ -19,7 +19,7 @@ export const vi = {
   "login.valueDomain": "Tách biệt theo email công ty",
   "login.valueRealtime": "Elo cập nhật ngay sau ván",
   "login.valueTiers": "6 hạng từ Cá Con đến Thần Bài",
-  "login.backToLanding": "← Về trang chủ",
+  "login.backToLanding": "Về trang chủ",
 
   // Landing (logged-out home)
   "landing.headline": "Poker trưa văn phòng, có Elo đàng hoàng.",
@@ -52,16 +52,21 @@ export const vi = {
     "Z-Poker dùng chip ảo để tracking Elo và tạo không khí giờ trưa. Không liên quan tiền thật, không phải gambling, không khuyến khích đánh bạc. Mọi quy đổi tiền tệ giữa người chơi nằm ngoài phạm vi của app.",
 
   // Nav
+  "common.close": "Đóng",
   "nav.leaderboard": "Bảng xếp hạng",
   "nav.play": "Chơi",
   "nav.profile": "Hồ sơ",
   "nav.guide": "Hướng dẫn",
 
   // Play page
+  "play.activeCount": "{n} phiên đang chơi",
+  "play.tileJoin": "Vào phiên",
+  "play.tileCreate": "Tạo phiên",
+  "sessions.statusPlaying": "Đang chơi",
+  "sessions.statusEnded": "Đã kết thúc",
+  "sessions.title": "Danh sách phiên",
   "play.title": "Vào bàn",
-  "play.slogan": "Tham gia ván đang mở hoặc tạo ván mới.",
   "play.emptyTitle": "Chưa có ván nào đang mở",
-  "play.emptySubtitle": "Tạo ván mới để bắt đầu.",
 
   // Leaderboard
   "leaderboard.resetIn": "BXH reset mỗi quý (còn",
@@ -72,6 +77,7 @@ export const vi = {
   "seasons.list.empty": "Chưa có mùa nào kết thúc.",
   "seasons.list.games": "{n} ván",
   "seasons.list.players": "{n} người",
+  "seasons.detail.watch": "Xem highlight",
   "seasons.detail.title": "BXH mùa {key}",
   "seasons.detail.empty": "Mùa này không có dữ liệu.",
   "seasons.detail.gamesShort": "ván",
@@ -106,6 +112,20 @@ export const vi = {
     "Điểm Elo — cộng/trừ sau mỗi phiên dựa trên chip cuối ván",
 
   // Session
+  "session.seat.notEntered": "chưa nhập chip",
+  "session.sheet.enterMine": "Nhập chip của tôi",
+  "session.sheet.tapHint": "Chạm vào ghế để xem hoặc nhập chip",
+  "session.sheet.next": "Tiếp theo: {name}",
+  "session.sheet.profile": "Xem hồ sơ",
+  "session.sheet.remaining": "Còn {n} chip chưa khớp, tính cả ghế này",
+  "session.manage.none": "Mọi người đã vào bàn.",
+  "session.seat.tag.godlike": "#thầnbài",
+  "session.seat.tag.predator": "#kẻsănmồi",
+  "session.seat.tag.veteran": "#lãoluyện",
+  "session.fx.winStreak": "Chuỗi thắng",
+  "session.fx.jackpot": "Nổ hũ",
+  "session.results.chipLeader": "Chip leader",
+  "session.results.place": "Hạng {n}",
   "session.title": "Phiên chơi",
   "session.locked": "Đã khóa",
   "session.open": "Đang mở",
@@ -121,9 +141,7 @@ export const vi = {
   "session.maxLoss": "Mất tối đa",
   "session.chipsEntered": "Chip đã nhập",
   "session.remainingToAccount": "Còn thiếu",
-  "session.playersConfirmed": "Đã xác nhận",
   "session.readyToLock": "Sẵn sàng khoá",
-  "session.offBy": "lệch",
   "session.cheatWarning": "🚨 Ai đó đang giấu chip! Thiếu mất",
   "session.extraWarning": "⚠️ Chip thừa không rõ nguồn gốc! Dư ra",
   "session.lockErrorNotReady":
@@ -141,7 +159,6 @@ export const vi = {
   "session.buyIn": "Buy-in",
   "session.createdBy": "Chủ phiên",
   "session.host": "Host",
-  "session.waitingForHost": "Chờ chủ phiên chốt kết quả...",
   "session.allChipsReady": "Đã xác nhận chip — chờ chủ phiên khóa",
   "session.hype1": "Ai leo rank? Ai rớt hạng? Elo sắp lộ diện...",
   "session.hype2": "Bàn đã phán xử. Kết quả sắp ra.",
@@ -156,17 +173,14 @@ export const vi = {
   "session.rankedDown": "Xuống hạng",
   "session.streakIncluded.win": "đã gồm {bonus} thưởng chuỗi thắng",
   "session.streakIncluded.loss": "đã gồm {bonus} phạt chuỗi thua",
-  "session.rank": "Xếp hạng",
   "session.dealer": "Dealer",
   "session.dealerHint":
     "Hoặc đứng Dealer — bạn vẫn sửa chip & khóa phiên mà không cần tham gia",
   "session.manage.addPlayer": "Thêm người chơi",
-  "session.manage.pick": "Chọn người chơi…",
   "session.manage.remove": "Xoá",
   "session.manage.removeConfirm": "Xoá người chơi này khỏi phiên?",
   "session.manage.need": "Cần thêm {n} người nữa để dealer thêm/xoá người chơi",
   "session.empty": "Chưa có ai — chờ mọi người vào",
-  "session.fighters": "Chiến binh",
   "session.sortedByElo": "xếp theo Elo",
   "session.highlights.title": "🎬 Highlights của ván",
   "session.highlights.cta": "Đã tổng hợp drama — chạm để xem",
@@ -196,6 +210,14 @@ export const vi = {
   "share.og.descriptionNoMc": "Buy-in {buyIn} chip · {players} người chơi",
 
   // Profile
+  "profile.bio.godlike": "Cả văn phòng chỉ mong hôm nay bạn bận.",
+  "profile.bio.predator": "Ngửi thấy mùi chip từ bên kia bàn.",
+  "profile.bio.veteran": "Ăn đủ bad beat để không còn nóng máu.",
+  "profile.bio.novice": "Học nhanh lắm, đừng lơ là.",
+  "profile.bio.rookie": "Còn xanh nhưng liều có thừa.",
+  "profile.bio.fish": "Nhà tài trợ thân thiện nhất bàn.",
+  "profile.showAll": "Xem tất cả {n} phiên",
+  "profile.showLess": "Thu gọn",
   "profile.editName": "Sửa tên",
   "profile.saveName": "Lưu",
   "profile.namePlaceholder": "Tên hiển thị của bạn",
@@ -256,13 +278,13 @@ export const vi = {
     "Z-Poker giúp văn phòng của bạn theo dõi các ván poker và xếp hạng người chơi bằng hệ thống Elo.",
   "guide.howToPlay.step1.title": "1. Tạo phiên chơi",
   "guide.howToPlay.step1.body":
-    'Từ bảng xếp hạng, nhấn "+ Ván mới", chọn chế độ (Bài vật lý hoặc Online — sắp có thêm), đặt mức buy-in (mặc định: 100 chip) rồi nhấn Tạo. Có thể mở nhiều phiên cùng lúc.',
+    'Vào tab "Chơi", nhấn "Tạo phiên", chọn chế độ (Bài vật lý — online sắp có), đặt mức buy-in (mặc định: 100 chip) rồi nhấn Tạo. Có thể mở nhiều phiên cùng lúc.',
   "guide.howToPlay.step2.title": "2. Tham gia phiên",
   "guide.howToPlay.step2.body":
-    'Người chơi tham gia bằng cách nhấn vào phiên đang mở trên bảng xếp hạng và bấm "Tham gia phiên". Chủ phiên có thể đứng vai Dealer — quản lý ván chơi mà không chiếm ghế.',
+    'Ở tab "Chơi", nhấn "Vào phiên" rồi bấm "Tham gia phiên" ở bàn đang chơi. Chủ phiên có thể đứng vai Dealer — quản lý ván chơi mà không chiếm ghế.',
   "guide.howToPlay.step3.title": "3. Đếm chip của bạn",
   "guide.howToPlay.step3.body":
-    "Khi ván kết thúc, mỗi người nhập số chip còn lại và xác nhận. Chủ phiên có thể chỉnh chip của tất cả mọi người và xem thanh tiến trình hiển thị bao nhiêu người đã xác nhận.",
+    'Khi ván kết thúc, mỗi người chạm vào ghế của mình, nhập số chip còn lại và xác nhận. Chủ phiên có thể nhập hoặc sửa chip cho tất cả, và theo dõi số chip cùng số người đã xác nhận.',
   "guide.howToPlay.step4.title": "4. Khóa & tính Elo",
   "guide.howToPlay.step4.body":
     'Chỉ chủ phiên mới có quyền khóa phiên. Khi thanh tiến trình chip chuyển xanh (tổng chip khớp với buy-in × số người), nút "Khóa & Tính Elo" sẽ sáng lên. Nhấn vào để chốt phiên và cập nhật Elo ngay lập tức.',
@@ -394,16 +416,16 @@ export const vi = {
   "guide.quickStart.title": "Bắt đầu trong 60 giây",
   "guide.quickStart.step1.title": "Tạo phiên",
   "guide.quickStart.step1.body":
-    'Bấm "+ Ván mới" trên bảng xếp hạng, đặt buy-in (mặc định 100 chip).',
+    'Vào "Chơi", bấm "Tạo phiên", đặt buy-in (mặc định 100 chip).',
   "guide.quickStart.step2.title": "Vào bàn",
   "guide.quickStart.step2.body":
-    'Mở phiên đang chờ và bấm "Tham gia phiên".',
+    'Trong "Chơi" bấm "Vào phiên", rồi "Tham gia phiên" ở bàn đang mở.',
   "guide.quickStart.step3.title": "Chơi poker",
   "guide.quickStart.step3.body":
     "Chơi bài thật tại bàn — Z-Poker lo phần chip và điểm.",
   "guide.quickStart.step4.title": "Nhập chip",
   "guide.quickStart.step4.body":
-    "Tàn ván, mỗi người nhập số chip còn lại và xác nhận.",
+    'Tàn ván, mỗi người chạm vào ghế của mình, nhập chip còn lại và xác nhận.',
   "guide.quickStart.step5.title": "Khoá & nhận Elo",
   "guide.quickStart.step5.body":
     "Chủ phiên khoá phiên — Elo cập nhật ngay cho cả bàn.",
@@ -468,12 +490,8 @@ export const vi = {
   "game.sponsor": "Nhà Tài Trợ - Chip Feeder",
 
   // Session History page
-  "sessions.history.title": "Toàn bộ phiên trong domain",
   "sessions.history.empty": "Chưa có phiên nào đã kết thúc.",
-  "sessions.history.players": "người chơi",
   "sessions.history.loading": "Đang tải…",
-  "sessions.history.buyIn": "Buy-in",
-  "sessions.history.dealer": "Chủ phiên",
   "sessions.history.topWinner": "Nhất phiên",
   "sessions.history.chips": "chip",
 

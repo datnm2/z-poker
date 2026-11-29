@@ -31,11 +31,11 @@ export function QuickStart() {
           >
             {i < STEPS.length - 1 && (
               <span
-                className="absolute bottom-0 left-[21px] top-11 w-px bg-card-border"
+                className="absolute bottom-0 left-[21px] top-11 w-px bg-foreground/15"
                 aria-hidden
               />
             )}
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 font-mono text-sm font-bold text-accent">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tile text-sm font-bold text-accent">
               {i + 1}
             </span>
             <div className="min-w-0 pt-1">
@@ -53,14 +53,14 @@ export function QuickStart() {
       {isLoggedIn ? (
         <Link
           href="/play"
-          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-accent-contrast transition active:scale-[0.98]"
+          className="flex min-h-12 w-full items-center justify-center rounded-full bg-accent font-bold text-accent-contrast transition active:scale-[0.98]"
         >
           {t("guide.quickStart.ctaPlay")}
         </Link>
       ) : (
         <button
           onClick={signInWithGoogle}
-          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-accent-contrast transition active:scale-[0.98]"
+          className="flex min-h-12 w-full items-center justify-center rounded-full bg-accent font-bold text-accent-contrast transition active:scale-[0.98]"
         >
           {t("guide.signInBtn")}
         </button>
@@ -70,9 +70,9 @@ export function QuickStart() {
 
   if (collapsed) {
     return (
-      <details className="group mt-4 rounded-2xl border border-card-border bg-card px-4 py-1">
+      <details className="group mt-4 rounded-2xl bg-card px-4 py-1">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 [&::-webkit-details-marker]:hidden">
-          <h2 className="text-lg font-bold text-accent">
+          <h2 className="text-lg font-bold">
             ⚡ {t("guide.quickStart.title")}
           </h2>
           <svg
@@ -91,8 +91,8 @@ export function QuickStart() {
   }
 
   return (
-    <section className="mt-4 rounded-2xl border border-card-border bg-card p-4">
-      <h2 className="text-lg font-bold text-accent">
+    <section className="mt-4 rounded-2xl bg-card p-4">
+      <h2 className="text-lg font-bold">
         ⚡ {t("guide.quickStart.title")}
       </h2>
       {body}

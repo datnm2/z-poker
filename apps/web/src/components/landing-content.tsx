@@ -13,9 +13,9 @@ const MOCK_PLAYERS = [
 ] as const;
 
 const MEDAL = [
-  { ring: "ring-amber-400", bg: "bg-amber-400/20", text: "text-amber-400", medalBg: "bg-amber-400", medalText: "text-slate-900", label: "1ST" },
-  { ring: "ring-slate-400", bg: "bg-slate-400/20", text: "text-slate-300", medalBg: "bg-slate-300", medalText: "text-slate-900", label: "2ND" },
-  { ring: "ring-amber-700", bg: "bg-amber-700/20", text: "text-amber-600", medalBg: "bg-amber-700", medalText: "text-white", label: "3RD" },
+  { ring: "ring-amber-400", bg: "bg-amber-400/20", text: "text-medal-gold", medalBg: "bg-amber-400", medalText: "text-slate-900", label: "1ST" },
+  { ring: "ring-slate-400", bg: "bg-slate-400/20", text: "text-medal-silver", medalBg: "bg-slate-300", medalText: "text-slate-900", label: "2ND" },
+  { ring: "ring-amber-700", bg: "bg-amber-700/20", text: "text-medal-bronze", medalBg: "bg-amber-700", medalText: "text-white", label: "3RD" },
 ];
 
 const HOW_STEPS = [
@@ -25,9 +25,9 @@ const HOW_STEPS = [
 ];
 
 const WHY_CARDS = [
-  { icon: "🥪", titleKey: "landing.why1.title" as const, bodyKey: "landing.why1.body" as const, accent: "from-amber-400/20 to-transparent" },
-  { icon: "📈", titleKey: "landing.why2.title" as const, bodyKey: "landing.why2.body" as const, accent: "from-emerald-400/20 to-transparent" },
-  { icon: "🏢", titleKey: "landing.why3.title" as const, bodyKey: "landing.why3.body" as const, accent: "from-blue-400/20 to-transparent" },
+  { icon: "🥪", titleKey: "landing.why1.title" as const, bodyKey: "landing.why1.body" as const },
+  { icon: "📈", titleKey: "landing.why2.title" as const, bodyKey: "landing.why2.body" as const },
+  { icon: "🏢", titleKey: "landing.why3.title" as const, bodyKey: "landing.why3.body" as const },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://zpoker.vercel.app";
@@ -71,7 +71,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
   const showSignIn = variant === "public";
 
   return (
-    <div className={`mx-auto w-full max-w-lg px-4 pt-12 ${showSignIn ? "pb-12" : "pb-safe-nav"}`}>
+    <div className={`mx-auto w-full max-w-lg px-4 pt-16 ${showSignIn ? "pb-12" : "pb-safe-nav"}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(LANDING_JSON_LD) }}
@@ -80,7 +80,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
       {/* Hero */}
       <section className="flex flex-col items-center text-center">
         <div className="animate-pop-in text-5xl">🃏</div>
-        <h1 className="mt-2 bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-4xl font-black tracking-tight text-transparent">
+        <h1 className="mt-2 text-4xl font-black tracking-tight text-accent">
           Z-Poker
         </h1>
         <p className="mt-3 text-balance text-xl font-bold leading-snug text-foreground">
@@ -93,7 +93,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
         {showSignIn && (
           <button
             onClick={signInWithGoogle}
-            className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
+            className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
           >
             <GoogleIcon />
             {t("login.signInGoogle")}
@@ -110,11 +110,11 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
         </Link>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-card-border bg-card/60 px-3 py-1 text-[11px] font-medium text-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted">
             <span>🏢</span>
             <span>{t("landing.domainPill")}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-surface px-3 py-1 text-[11px] font-semibold text-success">
             {t("landing.funPill")}
           </span>
         </div>
@@ -122,17 +122,16 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Why Z-Poker — core insight */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.whyTitle")}</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.whyTitle")}</h2>
         <div className="space-y-2">
           {WHY_CARDS.map((card, i) => (
             <div
               key={card.titleKey}
-              className={`animate-slide-in relative overflow-hidden rounded-xl border border-card-border bg-card p-4`}
+              className="animate-slide-in rounded-2xl bg-card p-4"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${card.accent}`} />
-              <div className="relative flex gap-3">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900/40 text-xl">
+              <div className="flex gap-3">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-tile text-xl">
                   {card.icon}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -147,8 +146,8 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Mock leaderboard preview */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.previewTitle")}</h2>
-        <div className="relative overflow-hidden rounded-2xl border border-card-border bg-card/50 p-3">
+        <h2 className="mb-3 text-lg font-bold">{t("landing.previewTitle")}</h2>
+        <div className="relative overflow-hidden rounded-2xl bg-tile p-3">
           <div className="space-y-2">
             {MOCK_PLAYERS.map((p, i) => {
               const tier = ELO_TIERS[p.tierIdx];
@@ -157,10 +156,10 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
               return (
                 <div
                   key={p.name}
-                  className={`animate-slide-in flex items-center gap-3 rounded-xl border p-3 ${
+                  className={`animate-slide-in flex items-center gap-3 rounded-2xl border bg-card p-3 ${
                     isFirst
-                      ? "border-accent/40 bg-gradient-to-r from-accent/10 to-card animate-pulse-glow"
-                      : "border-card-border bg-card"
+                      ? "border-accent/50 animate-pulse-glow"
+                      : "border-transparent"
                   }`}
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
@@ -170,7 +169,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
                   <div className="flex flex-1 min-w-0 flex-col gap-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-semibold text-foreground">{p.name}</span>
-                      <span className={`font-mono text-lg font-bold tabular-nums ${isFirst ? "text-accent" : "text-foreground"}`}>
+                      <span className="text-lg font-bold tabular-nums text-gold">
                         {p.elo}
                       </span>
                     </div>
@@ -183,7 +182,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
             })}
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
-            <span className="rounded-full bg-slate-900/80 px-3 py-1 text-[10px] font-medium text-muted backdrop-blur">
+            <span className="rounded-full bg-background/80 px-3 py-1 text-[10px] font-medium text-muted backdrop-blur">
               {t("landing.previewDemo")}
             </span>
           </div>
@@ -193,19 +192,19 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Rank ladder */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.tiersTitle")}</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.tiersTitle")}</h2>
         <div className="space-y-1.5">
           {ELO_TIERS.map((tier, i) => (
             <div
               key={tier.key}
-              className={`animate-slide-in flex items-center justify-between gap-3 rounded-xl border border-card-border ${tier.bgClass} px-3 py-2.5`}
+              className={`animate-slide-in flex items-center justify-between gap-3 rounded-2xl ${tier.bgClass} px-4 py-2.5`}
               style={{ animationDelay: `${i * 50}ms` }}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-xl">{tier.icon}</span>
                 <span className={`truncate text-sm font-bold ${tier.colorClass}`}>{t(tier.key)}</span>
               </div>
-              <span className="flex-shrink-0 font-mono text-[11px] font-semibold text-muted">
+              <span className="flex-shrink-0 text-[11px] font-semibold tabular-nums text-muted">
                 {tier.minElo === -Infinity
                   ? `< ${tier.maxElo}`
                   : tier.maxElo === Infinity
@@ -219,18 +218,18 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* How it works */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.howTitle")}</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.howTitle")}</h2>
         <div className="space-y-2">
           {HOW_STEPS.map((step, i) => (
             <div
               key={step.key}
-              className="flex items-center gap-3 rounded-xl border border-card-border bg-card px-3 py-3"
+              className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3"
             >
               <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-lg">
                 {step.icon}
               </span>
               <div className="flex flex-1 items-center gap-2">
-                <span className="font-mono text-xs font-bold text-accent">{i + 1}</span>
+                <span className="text-xs font-bold text-accent">{i + 1}</span>
                 <span className="text-sm text-foreground">{t(step.key)}</span>
               </div>
             </div>
@@ -239,13 +238,13 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
       </section>
 
       {/* Disclaimer — for fun, no real money */}
-      <section className="mt-10 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+      <section className="mt-10 rounded-2xl bg-card p-4">
         <div className="flex gap-3">
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-lg">
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-success-surface text-lg">
             🎉
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-emerald-300">{t("landing.disclaimerTitle")}</h3>
+            <h3 className="text-sm font-bold text-success">{t("landing.disclaimerTitle")}</h3>
             <p className="mt-1 text-xs leading-relaxed text-muted">{t("landing.disclaimerBody")}</p>
           </div>
         </div>
@@ -253,11 +252,11 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Footer CTA repeat — only for public variant */}
       {showSignIn && (
-        <section className="mt-6 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/10 via-card to-card p-5 text-center">
+        <section className="mt-6 rounded-2xl bg-card p-5 text-center">
           <p className="text-base font-bold text-foreground">{t("landing.footerCta")}</p>
           <button
             onClick={signInWithGoogle}
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
+            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
           >
             <GoogleIcon />
             {t("login.signInGoogle")}

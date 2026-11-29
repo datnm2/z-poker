@@ -24,19 +24,19 @@ interface Tone {
 
 const TONES: Record<number, Tone> = {
   0: {
-    textColor: "text-amber-300",
+    textColor: "text-medal-gold",
     trophy: "🏆",
     trophyShadow: "drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]",
     avatarRing: "ring-amber-300/80",
   },
   1: {
-    textColor: "text-sky-200",
+    textColor: "text-medal-silver",
     trophy: "🏆",
     trophyShadow: "drop-shadow-[0_0_12px_rgba(186,230,253,0.95)]",
     avatarRing: "ring-sky-200",
   },
   2: {
-    textColor: "text-orange-400",
+    textColor: "text-medal-bronze",
     trophy: "🏆",
     trophyShadow: "drop-shadow-[0_0_10px_rgba(234,88,12,0.8)]",
     avatarRing: "ring-orange-400/80",
@@ -155,13 +155,13 @@ export function TopThreePodium({ players, currentPlayerId }: Props) {
                   }}
                 >
                   <span
-                    className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-slate-800 ring-2 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.7)] ${tone.avatarRing} ${isMe ? "ring-4 ring-offset-2 ring-offset-background ring-accent/70" : ""}`}
+                    className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-track ring-2 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.7)] ${tone.avatarRing} ${isMe ? "ring-4 ring-offset-2 ring-offset-background ring-accent/70" : ""}`}
                     style={{ width: avatarSize, height: avatarSize }}
                   >
                     {p.avatarUrl ? (
                       <img src={p.avatarUrl} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="font-bold text-slate-300 text-xl">
+                      <span className="font-bold text-muted text-xl">
                         {(p.name?.[0] ?? "?").toUpperCase()}
                       </span>
                     )}

@@ -59,7 +59,7 @@ export interface PlayerStack {
 const fmt = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString()}`;
 const fmtBi = (n: number, d = 1) => `${n > 0 ? "+" : ""}${n.toFixed(d)}`;
 const tone = (n: number) =>
-  n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-muted";
+  n > 0 ? "text-success" : n < 0 ? "text-danger" : "text-muted";
 
 function useCountUp(target: number, ms = 700): number {
   const [value, setValue] = useState(0);
@@ -94,7 +94,7 @@ function StackChart({ points }: { points: StackPoint[] }) {
   const line = points.map((p, i) => `${x(i)},${y(p.stackAfter)}`).join(" ");
   const last = points[points.length - 1];
   const positive = last.stackAfter >= 0;
-  const stroke = positive ? "#34d399" : "#f87171";
+  const stroke = positive ? "var(--success)" : "var(--danger)";
   const area =
     `M ${x(0)},${zeroY} ` +
     points.map((p, i) => `L ${x(i)},${y(p.stackAfter)}`).join(" ") +
@@ -121,7 +121,7 @@ function StackChart({ points }: { points: StackPoint[] }) {
   const py = (v: number) => (y(v) / H) * 100;
   const dotIdx = activeIdx >= 0 ? activeIdx : points.length - 1;
   const dot = points[dotIdx];
-  const dotColor = dot.stackAfter >= 0 ? "#34d399" : "#f87171";
+  const dotColor = dot.stackAfter >= 0 ? "var(--success)" : "var(--danger)";
 
   return (
     <div
@@ -226,7 +226,7 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
   }, [data, year]);
 
   if (loading) {
-    return <div className="mt-6 h-40 animate-pulse rounded-xl border border-card-border bg-card" />;
+    return <div className="mt-6 h-40 animate-pulse rounded-2xl bg-card" />;
   }
   if (!data) return null;
 
@@ -234,8 +234,8 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
 
   return (
     <div className="mt-6">
-      <h2 className="mb-2 text-sm font-semibold text-muted">🪙 {t("stack.title")}</h2>
-      <div className="rounded-xl border border-card-border bg-card p-4">
+      <h2 className="mb-3 text-lg font-bold">🪙 {t("stack.title")}</h2>
+      <div className="rounded-2xl bg-card p-4">
         <div className="text-[11px] text-muted">{t("stack.totalLabel")}</div>
         <div className="flex items-baseline gap-2">
           <span className={`text-3xl font-black tabular-nums ${tone(data.total.chips)}`}>
@@ -257,7 +257,7 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
           <div className="mt-3 grid grid-cols-2 gap-2">
             {[
               { key: "rank", label: t("stack.rank"), value: data.rank.byStack ? `#${data.rank.byStack}` : "-", sub: data.rank.of ? `/ ${data.rank.of}` : "", cls: "text-accent" },
-              { key: "best", label: t("stack.bestGame"), value: `${fmt(data.total.bestGame)} ${t("stack.chips")}`, sub: `${fmtBi(data.total.bestGameBuyIns, 2)} ${t("stack.buyIns")}`, cls: "text-emerald-400" },
+              { key: "best", label: t("stack.bestGame"), value: `${fmt(data.total.bestGame)} ${t("stack.chips")}`, sub: `${fmtBi(data.total.bestGameBuyIns, 2)} ${t("stack.buyIns")}`, cls: "text-success" },
             ].map((k) =>
               k.key === "rank" ? (
                 <button
@@ -265,7 +265,7 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setLbOpen(true)}
-                  className="group relative min-h-11 cursor-pointer overflow-hidden rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-left transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/20 hover:shadow-[0_6px_20px_rgba(var(--accent-glow),0.35)] focus-visible:outline-2 focus-visible:outline-accent active:translate-y-0 active:scale-[0.97]"
+                  className="group relative min-h-11 cursor-pointer overflow-hidden rounded-2xl border border-accent/50 bg-accent/15 px-3 py-2 text-left transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/20 hover:shadow-[0_6px_20px_rgba(var(--accent-glow),0.35)] focus-visible:outline-2 focus-visible:outline-accent active:translate-y-0 active:scale-[0.97]"
                 >
                   <div className="text-[10px] uppercase tracking-wider text-muted transition-colors group-hover:text-foreground">
                     {k.label}
@@ -279,7 +279,7 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
                   </div>
                 </button>
               ) : (
-              <div key={k.key} className="rounded-lg bg-white/5 px-3 py-2">
+              <div key={k.key} className="rounded-2xl bg-tile px-3 py-2">
                 <div className="text-[10px] uppercase tracking-wider text-muted">{k.label}</div>
                 <div className={`text-lg font-bold tabular-nums ${k.cls}`}>{k.value}</div>
                 {k.sub && <div className="text-[10px] text-muted tabular-nums">{k.sub}</div>}
@@ -299,8 +299,8 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
                   key={y}
                   type="button"
                   onClick={() => setYear(y)}
-                  className={`min-h-8 rounded-full px-3 text-xs font-semibold transition active:scale-[0.97] ${
-                    year === y ? "bg-accent text-white" : "bg-white/5 text-muted"
+                  className={`min-h-9 rounded-full px-3 text-xs font-semibold transition active:scale-[0.97] ${
+                    year === y ? "bg-accent text-accent-contrast" : "bg-tile text-muted"
                   }`}
                 >
                   {y === "all" ? t("stack.all") : y.replace("-", " ")}
@@ -311,8 +311,8 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
               <StackChart points={points} />
             </div>
             <div className="mt-1 flex justify-between text-[10px] font-bold">
-              <span className="text-emerald-400">📈 {t("stack.peak")} {fmt(data.total.peak)}</span>
-              <span className="text-red-400">📉 {t("stack.low")} {fmt(data.total.trough)}</span>
+              <span className="text-success">📈 {t("stack.peak")} {fmt(data.total.peak)}</span>
+              <span className="text-danger">📉 {t("stack.low")} {fmt(data.total.trough)}</span>
             </div>
           </>
         )}
@@ -322,10 +322,10 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
 
       {data.quarters.length > 0 && (
         <>
-          <h3 className="mb-2 mt-4 text-xs font-semibold text-muted">{t("stack.quarterly")}</h3>
+          <h3 className="mb-2 mt-4 text-sm font-bold">{t("stack.quarterly")}</h3>
           <div className="space-y-2">
             {data.quarters.map((y) => (
-              <div key={`${y.year}-${y.quarter}`} className="rounded-xl border border-card-border bg-card p-3">
+              <div key={`${y.year}-${y.quarter}`} className="rounded-2xl bg-card p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold">{`Q${y.quarter} ${y.year}`}</span>
@@ -339,15 +339,15 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
                     {fmt(y.netChips)}
                   </div>
                 </div>
-                <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-white/5">
+                <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-track">
                   <div className="flex w-1/2 justify-end">
                     {y.netChips < 0 && (
-                      <div className="h-full bg-red-400" style={{ width: `${(Math.abs(y.netChips) / maxAbs) * 100}%` }} />
+                      <div className="h-full bg-danger" style={{ width: `${(Math.abs(y.netChips) / maxAbs) * 100}%` }} />
                     )}
                   </div>
                   <div className="w-1/2">
                     {y.netChips > 0 && (
-                      <div className="h-full bg-emerald-400" style={{ width: `${(y.netChips / maxAbs) * 100}%` }} />
+                      <div className="h-full bg-success" style={{ width: `${(y.netChips / maxAbs) * 100}%` }} />
                     )}
                   </div>
                 </div>

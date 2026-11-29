@@ -6,6 +6,13 @@ import { useI18n } from "@/providers/i18n-provider";
 import { useAuth } from "@/providers/auth-provider";
 import type { TranslationKey } from "@/i18n/translations";
 
+/** Icon exported from Figma, tinted with the current text colour. */
+function MaskIcon({ src }: { src: string }) {
+  const mask = `url(${src}) center / contain no-repeat`;
+  return <span aria-hidden className="h-6 w-6 bg-current" style={{ mask, WebkitMask: mask }} />;
+}
+
+// Figma order: Play match, Leaderboard, [Guide], Profile.
 const tabs: {
   href: string;
   labelKey: TranslationKey;
@@ -13,37 +20,23 @@ const tabs: {
   requiresAuth?: boolean;
 }[] = [
   {
-    href: "/",
-    labelKey: "nav.leaderboard",
-    requiresAuth: true,
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h4v11H3zM10 3h4v18h-4zM17 7h4v14h-4z" />
-      </svg>
-    ),
-  },
-  {
     href: "/play",
     labelKey: "nav.play",
     requiresAuth: true,
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        {/* dice icon */}
-        <rect x="3" y="3" width="18" height="18" rx="3" strokeLinejoin="round" />
-        <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="16" cy="8" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="8" cy="16" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="16" cy="16" r="1.2" fill="currentColor" stroke="none" />
-      </svg>
-    ),
+    icon: <MaskIcon src="/figma/nav-play.png" />,
+  },
+  {
+    href: "/",
+    labelKey: "nav.leaderboard",
+    requiresAuth: true,
+    icon: <MaskIcon src="/figma/nav-leaderboard.png" />,
   },
   {
     href: "/guide",
     labelKey: "nav.guide",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M11 6.6C9.6 5.2 7.7 4.5 5.5 4.5c-1.2 0-2.3.2-3.2.7a.9.9 0 0 0-.5.8v12.3c0 .7.7 1.1 1.3.8.7-.3 1.5-.5 2.4-.5 2 0 3.8.6 5.5 2V6.6Zm2 14c1.7-1.4 3.5-2 5.5-2 .9 0 1.7.2 2.4.5.6.3 1.3-.1 1.3-.8V6a.9.9 0 0 0-.5-.8c-.9-.5-2-.7-3.2-.7-2.2 0-4.1.7-5.5 2.1v14Z" />
       </svg>
     ),
   },
@@ -51,11 +44,7 @@ const tabs: {
     href: "/profile",
     labelKey: "nav.profile",
     requiresAuth: true,
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-      </svg>
-    ),
+    icon: <MaskIcon src="/figma/nav-profile.png" />,
   },
 ];
 
@@ -67,8 +56,8 @@ export function BottomNav() {
   const visibleTabs = tabs.filter((tab) => !tab.requiresAuth || isLoggedIn);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-card-border bg-card safe-bottom">
-      <div className="mx-auto flex max-w-lg">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
+      <div className="pointer-events-auto mx-auto flex max-w-md rounded-full bg-card px-3 py-2 shadow-[0_8px_30px_-8px_rgba(0,0,0,0.55)]">
         {visibleTabs.map((tab) => {
           const isActive =
             tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
@@ -76,12 +65,13 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 py-2.5 text-xs transition ${
-                isActive ? "text-accent" : "text-muted hover:text-foreground"
+              aria-current={isActive ? "page" : undefined}
+              className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-full text-xs transition active:scale-95 ${
+                isActive ? "font-semibold text-foreground" : "text-nav-idle hover:text-foreground"
               }`}
             >
               {tab.icon}
-              {t(tab.labelKey)}
+              <span className="max-w-full truncate">{t(tab.labelKey)}</span>
             </Link>
           );
         })}

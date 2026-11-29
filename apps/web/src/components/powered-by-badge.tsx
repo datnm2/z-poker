@@ -17,7 +17,7 @@ function DatLightMark({ size }: { size: Size }) {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 60%, #7e22ce 100%)",
+            "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 60%, #14532d 100%)",
         }}
         aria-hidden
       />
@@ -65,7 +65,7 @@ export function PoweredByBadge({ size = "md", variant = "default", hideLabel = f
 
   const brandGradient =
     variant === "onDark"
-      ? "linear-gradient(90deg, #fce7f3 0%, #ffffff 45%, #f5d0fe 55%, #fce7f3 100%)"
+      ? "linear-gradient(90deg, #dcfce7 0%, #ffffff 45%, #bbf7d0 55%, #dcfce7 100%)"
       : "linear-gradient(90deg, var(--accent) 0%, var(--foreground) 45%, var(--accent-strong) 55%, var(--accent) 100%)";
 
   const arrowColor =

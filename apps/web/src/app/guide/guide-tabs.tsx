@@ -91,7 +91,7 @@ function GroupSection({ group }: { group: Group }) {
   const { t } = useI18n();
   return (
     <section>
-      <h2 className="text-lg font-bold text-accent">{t(group.titleKey)}</h2>
+      <h2 className="text-lg font-bold">{t(group.titleKey)}</h2>
       {group.introKey && (
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {t(group.introKey)}
@@ -112,7 +112,7 @@ function EloTab() {
   return (
     <>
       <section>
-        <h2 className="text-lg font-bold text-accent">{t("guide.elo.title")}</h2>
+        <h2 className="text-lg font-bold">{t("guide.elo.title")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {t("guide.elo.intro")}
         </p>
@@ -186,13 +186,13 @@ function JackpotTab() {
 
   return (
     <section>
-      <h2 className="text-lg font-bold text-accent">{t("guide.jackpot.title")}</h2>
+      <h2 className="text-lg font-bold">{t("guide.jackpot.title")}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {t("guide.jackpot.intro")}
       </p>
       {player && player.jackpot > 0 && (
         <div className="mt-4 flex items-center gap-2">
-          <div className="animate-pulse-glow flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-gradient-to-r from-amber-500/30 to-yellow-500/20 px-4 py-1 text-xs font-black text-amber-400 shadow-[0_0_15px_-3px_rgba(251,191,36,0.4)]">
+          <div className="animate-pulse-glow flex items-center gap-1.5 rounded-full bg-amber-300 px-4 py-1 text-xs font-black text-amber-950">
             <span className="text-sm">💰</span>
             <span className="uppercase tracking-wider">
               {t("guide.jackpot.yourPot")}:
@@ -212,10 +212,10 @@ function JackpotTab() {
         {flow.map(({ it, checklist }, i) => (
           <div
             key={it.titleKey}
-            className="rounded-xl border border-card-border bg-card p-4"
+            className="rounded-2xl bg-card p-4"
           >
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/15 font-mono text-xs font-bold text-amber-400">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold/15 text-xs font-bold text-gold">
                 {i + 1}
               </span>
               <h3 className="font-semibold text-foreground">{t(it.titleKey)}</h3>
@@ -228,7 +228,7 @@ function JackpotTab() {
                 {JACKPOT_CONDITIONS.map((key) => (
                   <li key={key} className="flex items-center gap-2 text-sm">
                     <svg
-                      className="h-4 w-4 shrink-0 text-emerald-400"
+                      className="h-4 w-4 shrink-0 text-success"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -265,7 +265,7 @@ export function GuideTabs() {
   return (
     <div className="mt-6">
       <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 py-2 backdrop-blur">
-        <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl border border-card-border bg-card p-1">
+        <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-1">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -275,7 +275,7 @@ export function GuideTabs() {
               className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[11px] font-semibold leading-tight transition active:scale-[0.97] ${
                 active === tab.id
                   ? "bg-accent text-accent-contrast shadow-sm"
-                  : "text-muted hover:bg-white/5"
+                  : "text-muted hover:bg-tile"
               }`}
             >
               <span className="text-base leading-none" aria-hidden>
