@@ -86,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     await clerk.openSignIn({
-      afterSignInUrl: "/",
-      afterSignUpUrl: "/",
+      fallbackRedirectUrl: "/",
+      signUpFallbackRedirectUrl: "/",
     });
   }, [clerk]);
 
