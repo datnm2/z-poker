@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { BottomNav } from "@/components/bottom-nav";
 import { Loading } from "@/components/loading";
 import { ErrorState } from "@/components/error-state";
 import { TopThreePodium } from "@/components/top-three-podium";
+import { Avatar } from "@/components/ui/avatar";
+import { PageHeader, StickyHeader } from "@/components/ui/page-header";
 import { SeasonRecapStory } from "@/components/season-recap-story";
 import { getEloTier } from "@/lib/ranks";
 import { ApiError } from "@/lib/api";
@@ -24,13 +25,14 @@ function PersonaButtons({
   onSelect: (personaId: string) => void;
   locale: Locale;
 }) {
+  const { t } = useI18n();
   if (!recapData?.proseByPersona) {
     return (
       <button
         onClick={() => onSelect("default")}
-        className="mx-auto flex min-h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-600 px-6 text-sm font-bold text-white shadow-lg shadow-purple-900/40 ring-1 ring-white/20 transition hover:brightness-110 active:scale-[0.96]"
+        className="mx-auto flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-contrast shadow-lg shadow-black/30 ring-1 ring-white/20 transition hover:brightness-110 active:scale-[0.96]"
       >
-        Xem highlight
+        {t("seasons.detail.watch")}
       </button>
     );
   }
@@ -45,7 +47,7 @@ function PersonaButtons({
           <button
             key={id}
             onClick={() => onSelect(id)}
-            className="flex min-h-11 items-center justify-center rounded-full border border-fuchsia-500/40 bg-gradient-to-r from-fuchsia-500/10 to-purple-600/10 px-4 text-sm font-semibold text-fuchsia-400 shadow-sm transition hover:border-fuchsia-400/70 hover:text-fuchsia-300 active:scale-[0.96]"
+            className="flex min-h-11 items-center justify-center rounded-full border border-accent/40 bg-accent/10 px-4 text-sm font-semibold text-accent transition hover:border-accent active:scale-[0.96]"
           >
             {label}
           </button>
@@ -116,21 +118,10 @@ export default function SeasonDetailPage() {
   const rest = rows.length >= 3 ? rows.slice(3) : rows;
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pb-safe-nav pt-12">
-      <div className="mb-4 flex items-center gap-3 pr-24">
-        <Link
-          href="/seasons"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card/60 text-muted transition active:scale-95 active:bg-accent/10 active:text-foreground"
-          aria-label={t("back")}
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </Link>
-        <h1 className="bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-xl font-bold text-transparent">
-          {t("seasons.detail.title").replace("{key}", key)}
-        </h1>
-      </div>
+    <div className="mx-auto w-full max-w-lg px-4 pb-6 pt-14">
+      <StickyHeader className="-mx-4 px-4">
+        <PageHeader backHref="/seasons" title={t("seasons.detail.title").replace("{key}", key)} />
+      </StickyHeader>
 
       {/* Season meta */}
       <p className="mb-3 text-center text-xs text-muted">
@@ -181,30 +172,23 @@ export default function SeasonDetailPage() {
                 <Link
                   key={r.playerId}
                   href={`/player/${r.playerId}`}
-                  className={`animate-slide-in flex min-h-[60px] items-center gap-3 rounded-xl border border-card-border bg-card p-3 transition-all duration-150 active:scale-[0.98] active:border-accent/20 ${
+                  className={`animate-slide-in flex min-h-[60px] items-center gap-3 rounded-2xl bg-card p-3 transition-all duration-150 active:scale-[0.98] ${
                     isMe ? "ring-2 ring-accent/70 ring-offset-2 ring-offset-background" : ""
                   }`}
                 >
-                  <span className="w-6 flex-shrink-0 text-center font-mono text-sm font-bold text-muted">
+                  <span className="w-6 flex-shrink-0 text-center text-sm font-bold tabular-nums text-muted">
                     {r.finalRank}
                   </span>
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-sm font-bold">
-                    {r.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.avatarUrl} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      r.playerName.slice(0, 1).toUpperCase()
-                    )}
-                  </span>
+                  <Avatar name={r.playerName} src={r.avatarUrl} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">{r.playerName}</p>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
                       <span>{tier.icon}</span>
                       <span className="truncate">{t(tier.key)}</span>
-                      <span className="text-muted/50">· {r.gamesPlayed} {t("seasons.detail.gamesShort")}</span>
+                      <span className="flex-shrink-0">· {r.gamesPlayed} {t("seasons.detail.gamesShort")}</span>
                     </p>
                   </div>
-                  <span className="flex-shrink-0 font-mono text-sm font-bold tabular-nums text-accent">
+                  <span className="flex-shrink-0 text-sm font-bold tabular-nums text-gold">
                     {r.finalElo}
                   </span>
                 </Link>
@@ -213,8 +197,6 @@ export default function SeasonDetailPage() {
           </div>
         </>
       )}
-
-      <BottomNav />
     </div>
   );
 }

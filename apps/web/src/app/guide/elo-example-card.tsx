@@ -10,19 +10,19 @@ const ROWS = [
     labelKey: "guide.example.win",
     icon: "📈",
     delta: "+7",
-    deltaClass: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
+    deltaClass: "bg-success-surface text-success",
   },
   {
     labelKey: "guide.example.loss",
     icon: "📉",
     delta: "−9",
-    deltaClass: "border-red-400/40 bg-red-400/10 text-red-300",
+    deltaClass: "bg-danger-surface text-danger",
   },
   {
     labelKey: "guide.example.streak",
     icon: "🔥",
     delta: "+13",
-    deltaClass: "border-amber-400/50 bg-amber-400/15 text-amber-300",
+    deltaClass: "bg-gold/15 text-gold",
   },
 ] as const;
 
@@ -31,7 +31,7 @@ export function EloExampleCard() {
   const streak = getStreakStyle(3);
 
   return (
-    <div className="rounded-xl border border-card-border bg-card p-4">
+    <div className="rounded-2xl bg-card p-4">
       <h3 className="mb-3 font-semibold text-foreground">
         {t("guide.example.title")}
       </h3>
@@ -39,9 +39,9 @@ export function EloExampleCard() {
         {ROWS.map((row) => (
           <div
             key={row.labelKey}
-            className="flex min-h-11 items-center gap-3 rounded-lg border border-card-border bg-card/50 px-3 py-2"
+            className="flex min-h-11 items-center gap-3 rounded-2xl bg-tile px-3 py-2"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-base">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-track text-base">
               {row.icon}
             </span>
             <span className="min-w-0 flex-1 truncate text-sm text-foreground">
@@ -55,7 +55,7 @@ export function EloExampleCard() {
               </span>
             )}
             <span
-              className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-sm font-bold tabular-nums ${row.deltaClass}`}
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums ${row.deltaClass}`}
             >
               {row.delta}
             </span>

@@ -15,7 +15,7 @@ interface Props {
 
 const PALETTES = [
   "from-amber-500 via-orange-500 to-rose-500",
-  "from-fuchsia-600 via-purple-600 to-indigo-700",
+  "from-green-600 via-emerald-700 to-green-950",
   "from-emerald-500 via-teal-500 to-cyan-600",
   "from-rose-600 via-red-500 to-orange-500",
   "from-sky-500 via-blue-600 to-indigo-700",
@@ -322,10 +322,10 @@ export function SeasonRecapStory({ recap, onClose, durationMs = 7000, initialPer
         {/* Header */}
         <div className="relative z-20 flex items-center justify-between px-5 pb-2 pt-3 text-white">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-purple-600 text-sm font-black text-white shadow-md shadow-fuchsia-900/40">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-green-500 to-green-700 text-sm font-black text-white shadow-md shadow-black/40">
               Z
             </span>
-            <span className="font-mono text-sm font-black text-white drop-shadow-sm">Z-Poker</span>
+            <span className="font-display text-sm font-black text-white drop-shadow-sm">Z-Poker</span>
             <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60">
               · {stepLabel}
             </span>

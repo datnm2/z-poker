@@ -1,0 +1,152 @@
+/* Border effects for result cards: burning edge (win streak) and coin burst
+   (jackpot). Only transform and opacity move, apart from the ring glow. */
+
+/* Spinning gradient seen through a 1px gap around the card. */
+.fx-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 17px;
+  overflow: hidden;
+}
+.fx-ring::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: fx-spin 3.2s linear infinite;
+}
+.fx-ring--fire {
+  box-shadow: 0 0 8px 0 rgba(255, 106, 0, 0.45);
+  animation: fx-flicker 1.8s ease-in-out infinite alternate;
+}
+.fx-ring--fire::before {
+  background: conic-gradient(#ff2200, #ff8a00, #ffe45c, #ff8a00, #ff2200, #ffb300, #fff1a8, #ff2200);
+}
+.fx-ring--gold {
+  box-shadow: 0 0 9px 0 rgba(250, 204, 21, 0.45);
+}
+.fx-ring--gold::before {
+  background: conic-gradient(#b45309, #facc15, #fffbe0, #facc15, #b45309, #fde047, #ffffff, #b45309);
+  animation-duration: 5s;
+}
+
+.fx-flame {
+  display: block;
+  width: 12px;
+  height: 14px;
+  margin-top: -10px;
+  margin-left: -6px;
+  opacity: 0.7;
+  border-radius: 50% 50% 45% 45% / 72% 72% 28% 28%;
+  background: radial-gradient(ellipse at 50% 78%, #fff6b0 0%, #ffbe0b 30%, #ff5a00 58%, rgba(220, 20, 0, 0) 74%);
+  transform-origin: 50% 100%;
+  animation: fx-flame 1.3s ease-in-out infinite alternate;
+}
+.fx-flame--tall {
+  height: 19px;
+  margin-top: -15px;
+}
+.fx-flame--side {
+  width: 9px;
+  height: 11px;
+  margin-top: -8px;
+  margin-left: -4.5px;
+}
+
+.fx-ember {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #ffd166;
+  box-shadow: 0 0 4px 1px rgba(255, 106, 0, 0.6);
+  opacity: 0;
+  animation: fx-ember 2.8s ease-out infinite;
+}
+
+.fx-coin {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+  border: 1px solid #a16207;
+  background: radial-gradient(circle at 35% 30%, #fffbe0 0%, #fde047 35%, #eab308 70%, #ca8a04 100%);
+  box-shadow: inset 0 0 0 1px rgba(161, 98, 7, 0.35), 0 0 3px rgba(250, 204, 21, 0.6);
+  opacity: 0;
+  animation: fx-coin 2.8s ease-out infinite;
+}
+
+.fx-pot {
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  animation: fx-pot 2.8s ease-in-out infinite;
+}
+
+.fx-tag {
+  border-radius: 9999px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.fx-tag--fire {
+  background: linear-gradient(90deg, #b91c1c, #ea580c);
+  color: #fff7d6;
+}
+.fx-tag--gold {
+  background: #1f1300;
+  color: #fde047;
+  border: 1px solid #facc15;
+}
+
+@keyframes fx-spin {
+  to { rotate: 1turn; }
+}
+@keyframes fx-flicker {
+  0%   { box-shadow: 0 0 6px 0 rgba(255, 80, 0, 0.35); }
+  100% { box-shadow: 0 0 11px 1px rgba(255, 150, 0, 0.55); }
+}
+@keyframes fx-flame {
+  0%   { transform: scale(0.9, 0.85) skewX(5deg); opacity: 0.55; }
+  50%  { transform: scale(1, 1.1) skewX(-6deg); opacity: 0.8; }
+  100% { transform: scale(0.95, 0.95) skewX(3deg); opacity: 0.65; }
+}
+@keyframes fx-ember {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+  20%  { opacity: 0.7; }
+  100% { transform: translate(5px, -20px) scale(0.3); opacity: 0; }
+}
+@keyframes fx-coin {
+  0%   { transform: translate(0, 0) scale(0.4) rotateY(0deg); opacity: 0; }
+  20%  { opacity: 0.85; }
+  65%  { transform: translate(var(--dx), var(--dy)) scale(1) rotateY(360deg); opacity: 0.85; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 8px)) scale(0.8) rotateY(480deg); opacity: 0; }
+}
+@keyframes fx-pot {
+  0%, 60%, 100% { transform: scale(1) rotate(0deg); }
+  70%           { transform: scale(1.12) rotate(-7deg); }
+  80%           { transform: scale(1.05) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-ring,
+  .fx-ring::before,
+  .fx-flame,
+  .fx-pot {
+    animation: none;
+  }
+  .fx-ember,
+  .fx-coin {
+    display: none;
+  }
+}

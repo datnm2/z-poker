@@ -25,7 +25,7 @@ export function TierLadder({ currentElo }: { currentElo?: number }) {
       : null;
 
   return (
-    <div className="rounded-xl border border-card-border bg-card p-4">
+    <div className="rounded-2xl bg-card p-4">
       <h3 className="mb-3 font-semibold text-foreground">
         {t("guide.elo.tiers.title")}
       </h3>
@@ -66,7 +66,7 @@ export function TierLadder({ currentElo }: { currentElo?: number }) {
       </div>
       {currentTier && divInfo && divInfo.eloToNext !== null && (
         <div className="mt-3">
-          <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-800/80 ring-1 ring-inset ring-white/5">
+          <div className="relative h-2 w-full overflow-hidden rounded-full bg-track ring-1 ring-inset ring-white/5">
             <div
               className={`absolute inset-y-0 left-0 rounded-full ${currentTier.fillClass} animate-bar-fill`}
               style={{ ["--bar-target" as string]: `${fillPct}%` }}

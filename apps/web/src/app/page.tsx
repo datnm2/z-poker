@@ -24,6 +24,7 @@ import { LandingContent } from "@/components/landing-content";
 import { ErrorState } from "@/components/error-state";
 import { TopThreePodium } from "@/components/top-three-podium";
 import { LeaderboardCountdown } from "@/components/leaderboard-countdown";
+import { Avatar } from "@/components/ui/avatar";
 import { ApiError } from "@/lib/api";
 
 type LeaderboardPlayer = Pick<
@@ -203,22 +204,13 @@ function LeaderboardContent() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pb-safe-nav pt-12">
+    <div className="mx-auto w-full max-w-lg px-4 pb-safe-nav pt-16">
       {/* Domain HQ hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-card-border bg-card p-4">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-accent/20 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-accent-strong/15 blur-3xl"
-        />
-
+      <section className="rounded-2xl bg-card p-5">
         <div className="relative">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-2xl font-black leading-tight tracking-tight text-transparent">
+              <h1 className="text-2xl font-bold leading-tight tracking-tight">
                 {t("leaderboard.title")}
               </h1>
               <p className="mt-1 text-xs text-muted">
@@ -226,7 +218,7 @@ function LeaderboardContent() {
               </p>
             </div>
             {player?.domain && (
-              <span className="inline-flex max-w-[45%] flex-shrink-0 items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+              <span className="inline-flex max-w-[45%] flex-shrink-0 items-center gap-1 rounded-full bg-tile px-2.5 py-1 text-[11px] font-semibold text-accent">
                 <svg
                   className="h-3 w-3 flex-shrink-0"
                   fill="none"
@@ -240,13 +232,13 @@ function LeaderboardContent() {
                     d="M3 21V8l9-5 9 5v13M9 21V12h6v9"
                   />
                 </svg>
-                <span className="truncate font-mono">@{player.domain}</span>
+                <span className="truncate">@{player.domain}</span>
               </span>
             )}
           </div>
 
           {/* Stats row — one panel, two halves. Right half is tappable. */}
-          <div className="mt-4 flex items-stretch overflow-hidden rounded-xl border border-accent/25 bg-background/40 shadow-[0_0_24px_-12px_var(--accent)]">
+          <div className="mt-4 flex items-stretch overflow-hidden rounded-2xl bg-tile">
             <div className="flex flex-1 flex-col items-start justify-center px-4 py-3">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-black tabular-nums text-foreground">
@@ -258,7 +250,7 @@ function LeaderboardContent() {
               </span>
             </div>
 
-            <div aria-hidden className="w-px bg-card-border" />
+            <div aria-hidden className="w-px bg-foreground/10" />
 
             <Link
               href="/sessions"
@@ -336,10 +328,8 @@ function LeaderboardContent() {
               <Link
                 key={p.id}
                 href={`/player/${p.id}`}
-                className={`animate-slide-in relative flex min-h-[60px] items-center gap-3 rounded-xl border p-3 transition-all duration-150 active:scale-[0.98] ${
-                  isTopThree
-                    ? `border-transparent bg-card animate-rank-border-breathe`
-                    : "border-card-border bg-card active:border-accent/20"
+                className={`animate-slide-in relative flex min-h-[60px] items-center gap-3 rounded-2xl bg-card p-3 transition-all duration-150 active:scale-[0.98] ${
+                  isTopThree ? "animate-rank-border-breathe" : ""
                 } ${isMe ? "ring-2 ring-accent/70 ring-offset-2 ring-offset-background" : ""}`}
                 style={{
                   animationDelay: `${i * 40}ms`,
@@ -349,7 +339,7 @@ function LeaderboardContent() {
                 {isTopThree && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
                   >
                     <span
                       className="absolute left-0 top-0 h-16 w-16 animate-rank-glint rounded-full blur-xl"
@@ -362,25 +352,13 @@ function LeaderboardContent() {
                 )}
                 {/* Rank / Avatar */}
                 <div className="relative flex-shrink-0">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold overflow-hidden bg-slate-800">
-                    {p.avatarUrl ? (
-                      <img
-                        src={p.avatarUrl}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-slate-400">
-                        {(p.name?.[0] ?? "?").toUpperCase()}
-                      </span>
-                    )}
-                  </span>
+                  <Avatar name={p.name || "?"} src={p.avatarUrl} size={40} />
                   {/* Rank medal — top 3 get metal medals; rest get neutral number badge */}
                   <span
-                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ring-2 ring-background shadow-md ${
+                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ring-2 ring-card shadow-md ${
                       isTopThree
                         ? `${badge.medalBg} ${badge.medalText}`
-                        : "bg-slate-700 text-slate-300"
+                        : "bg-track text-muted"
                     }`}
                   >
                     {i + 1}
@@ -410,17 +388,17 @@ function LeaderboardContent() {
                           )}
                         </span>
                         <span
-                          className={`font-mono text-xl font-bold tabular-nums flex-shrink-0 ${
-                            isTopThree ? badge.iconColor : "text-foreground"
+                          className={`text-lg font-bold tabular-nums flex-shrink-0 ${
+                            isTopThree ? badge.iconColor : "text-gold"
                           }`}
                         >
                           {p.elo}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${tier.bgClass} ${tier.colorClass} ${tier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`}
+                            className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${tier.bgClass} ${tier.colorClass} ${tier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`}
                           >
                             {tier.icon} {t(tier.key)}
                             {stars && (
@@ -434,7 +412,7 @@ function LeaderboardContent() {
                               </span>
                             )}
                           </span>
-                          <span className="text-[10px] text-muted">
+                          <span className="whitespace-nowrap text-[10px] text-muted">
                             {p.gamesPlayed}{" "}
                             {p.gamesPlayed === 1
                               ? t("leaderboard.game")
@@ -457,10 +435,10 @@ function LeaderboardContent() {
                                   key={idx}
                                   className={`h-1.5 w-1.5 rounded-full ${
                                     r === "W"
-                                      ? "bg-emerald-400"
+                                      ? "bg-success"
                                       : r === "L"
-                                        ? "bg-red-400/70"
-                                        : "bg-slate-500"
+                                        ? "bg-danger/70"
+                                        : "bg-muted"
                                   }`}
                                 />
                               ))}
@@ -496,7 +474,7 @@ function LeaderboardContent() {
                                 .replace("{n}", String(divInfo.eloToNext))
                                 .replace("{stars}", targetStars);
                           return (
-                            <div className="relative h-6 w-full overflow-hidden rounded-md bg-slate-800/80 ring-1 ring-inset ring-white/5">
+                            <div className="relative h-6 w-full overflow-hidden rounded-md bg-[#1a2f21] ring-1 ring-inset ring-white/5">
                               {/* Fill */}
                               <div
                                 className={`absolute inset-y-0 left-0 rounded-md ${tier.fillClass} animate-bar-fill`}
@@ -527,7 +505,7 @@ function LeaderboardContent() {
                               current-tier pill. */}
                               {nextTier && (
                                 <span
-                                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded px-1.5 py-[2px] text-[10px] font-semibold leading-none opacity-40 ${nextTier.colorClass}`}
+                                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded bg-black/45 px-1.5 py-[2px] text-[10px] font-semibold leading-none ${nextTier.colorClass}`}
                                 >
                                   <span aria-hidden>{nextTier.icon}</span>
                                   <span className="max-w-[72px] truncate">
@@ -556,7 +534,7 @@ function LeaderboardContent() {
             tierCounts.set(k, (tierCounts.get(k) ?? 0) + 1);
           }
           return (
-            <div className="mt-5 rounded-xl border border-card-border bg-card/50 p-3">
+            <div className="mt-5 rounded-2xl bg-card p-4">
               <p className="mb-2 text-xs font-semibold text-muted">
                 {t("guide.elo.tiers.title")}
               </p>

@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { BottomNav } from "@/components/bottom-nav";
 import { Loading } from "@/components/loading";
 import { ErrorState } from "@/components/error-state";
+import { PageHeader, StickyHeader } from "@/components/ui/page-header";
 import { ApiError } from "@/lib/api";
 import type { SeasonListItemDto } from "@/types/database";
 
@@ -41,31 +41,20 @@ export default function SeasonsListPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pb-safe-nav pt-12">
-      <div className="mb-4 flex items-center gap-3 pr-24">
-        <Link
-          href="/"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card/60 text-muted transition active:scale-95 active:bg-accent/10 active:text-foreground"
-          aria-label={t("back")}
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </Link>
-        <h1 className="bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-xl font-bold text-transparent">
-          {t("seasons.list.title")}
-        </h1>
-      </div>
+    <div className="mx-auto w-full max-w-lg px-6 pb-6 pt-14">
+      <StickyHeader className="-mx-6 px-6">
+        <PageHeader backHref="/" title={t("seasons.list.title")} />
+      </StickyHeader>
 
       {seasons.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted">{t("seasons.list.empty")}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {seasons.map((s) => (
             <Link
               key={s.seasonKey}
               href={`/seasons/${s.seasonKey}`}
-              className="animate-slide-in flex items-center justify-between gap-3 rounded-xl border border-card-border bg-card p-4 transition-all duration-150 active:scale-[0.98] active:border-accent/40"
+              className="animate-slide-in flex items-center justify-between gap-3 rounded-2xl bg-card px-5 py-4 transition-all duration-150 active:scale-[0.98]"
             >
               <div className="min-w-0">
                 <p className="text-base font-bold text-foreground">{s.seasonKey}</p>
@@ -74,14 +63,14 @@ export default function SeasonsListPage() {
                   {t("seasons.list.games").replace("{n}", String(s.totalGames))} ·{" "}
                   {t("seasons.list.players").replace("{n}", String(s.playerCount))}
                 </p>
-                <p className="mt-0.5 text-[10px] text-muted/60">
+                <p className="mt-0.5 text-[10px] text-muted">
                   {new Date(s.closedAt).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", {
                     dateStyle: "medium",
                   })}
                 </p>
               </div>
               <svg
-                className="h-4 w-4 flex-shrink-0 text-accent/70"
+                className="h-4 w-4 flex-shrink-0 text-accent"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -93,8 +82,6 @@ export default function SeasonsListPage() {
           ))}
         </div>
       )}
-
-      <BottomNav />
     </div>
   );
 }

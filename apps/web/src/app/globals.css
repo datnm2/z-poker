@@ -1,34 +1,66 @@
 @import "tailwindcss";
 
+/* Z-Poker design tokens. Source: Figma "Pozer-App" (section 2004:2).
+   Dark follows the Figma screens; light is derived from the same green family. */
 :root,
 :root[data-theme="dark"] {
-  --background: #0f172a;
-  --foreground: #e2e8f0;
-  --accent: #d946ef;
-  --accent-strong: #c026d3;
-  --accent-contrast: #ffffff;
-  --accent-glow: 217 70 239;
-  --card: #1e293b;
-  --card-border: #334155;
-  --muted: #94a3b8;
-  --surface-input: #1e293b;
-  --felt-tint: rgba(217, 70, 239, 0.08);
+  --background: #122715;
+  --foreground: #f1f7f2;
+  --accent: #66bf5a;
+  --accent-strong: #4caf50;
+  --accent-contrast: #0c1f0f;
+  --accent-glow: 102 191 90;
+  --card: #2b4235;
+  --card-border: #3b5646;
+  --muted: #a9bcb0;
+  --surface-input: #1d3424;
+  --tile: rgba(255, 255, 255, 0.08);
+  --track: #1a2f21;
+  --felt: #44924a;
+  --felt-rim: #2d4b36;
+  --success: #94fa90;
+  --success-surface: #0f2e14;
+  --danger: #fa9090;
+  --danger-surface: #271212;
+  --dealer: #c27bff;
+  --dealer-surface: #2f2156;
+  --gold: #fce08f;
+  --chip-surface: #814541;
   --suit-red: #ef4444;
+  --nav-idle: rgba(241, 247, 242, 0.45);
+  --medal-gold: #fcd34d;
+  --medal-silver: #bae6fd;
+  --medal-bronze: #fb923c;
 }
 
 :root[data-theme="light"] {
-  --background: #faf5ff;
-  --foreground: #1e1b2e;
-  --accent: #c026d3;
-  --accent-strong: #a21caf;
+  --background: #f1f7ef;
+  --foreground: #122715;
+  --accent: #2e7d32;
+  --accent-strong: #1b5e20;
   --accent-contrast: #ffffff;
-  --accent-glow: 192 38 211;
+  --accent-glow: 46 125 50;
   --card: #ffffff;
-  --card-border: #e9d5ff;
-  --muted: #6b6782;
+  --card-border: #cfe0cb;
+  --muted: #526657;
   --surface-input: #ffffff;
-  --felt-tint: rgba(192, 38, 211, 0.08);
+  --tile: rgba(18, 39, 21, 0.06);
+  --track: #dcead8;
+  --felt: #44924a;
+  --felt-rim: #2b6b33;
+  --success: #15803d;
+  --success-surface: #dcfce7;
+  --danger: #b91c1c;
+  --danger-surface: #fee2e2;
+  --dealer: #7e22ce;
+  --dealer-surface: #f3e8ff;
+  --gold: #a16207;
+  --chip-surface: #814541;
   --suit-red: #dc2626;
+  --nav-idle: #5d6f61;
+  --medal-gold: #a16207;
+  --medal-silver: #0369a1;
+  --medal-bronze: #c2410c;
 }
 
 @theme inline {
@@ -41,13 +73,40 @@
   --color-card-border: var(--card-border);
   --color-muted: var(--muted);
   --color-surface-input: var(--surface-input);
+  --color-tile: var(--tile);
+  --color-track: var(--track);
+  --color-felt: var(--felt);
+  --color-felt-rim: var(--felt-rim);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-dealer: var(--dealer);
+  --color-dealer-surface: var(--dealer-surface);
+  --color-gold: var(--gold);
+  --color-chip-surface: var(--chip-surface);
+  --color-nav-idle: var(--nav-idle);
+  /* Result cards below the podium: the same green in both themes. */
+  --color-result-card: #28682d;
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-bronze: var(--medal-bronze);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-manrope), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, var(--felt-tint) 0%, transparent 60%);
-  background-attachment: fixed;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -257,13 +316,6 @@ input[type="number"] {
   color: #0f172a;
 }
 
-.card-orbit--full {
-  width: min(72vw, 420px);
-  --orbit-radius: clamp(30px, 7vw, 60px);
-  --pcard-size: clamp(32px, 7vw, 56px);
-}
-.card-orbit--full .pcard { font-size: clamp(14px, 3vw, 26px); }
-
 .card-orbit--lg {
   width: 4rem;
   --orbit-radius: 18px;
@@ -288,79 +340,6 @@ input[type="number"] {
   75%  { transform: translate(calc(-1 * var(--orbit-radius, 60px)), 0); }
   87.5% { transform: translate(calc(-1 * var(--orbit-radius, 60px) * 0.707), calc(-1 * var(--orbit-radius, 60px) * 0.707)); }
   100% { transform: translate(0, calc(-1 * var(--orbit-radius, 60px))); }
-}
-
-.skeleton-backdrop {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 64px 16px 96px;
-  width: 100%;
-  max-width: 32rem;
-  margin: 0 auto;
-  min-height: 100vh;
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-.skeleton-card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.skeleton-card--compact {
-  gap: 10px;
-  padding: 16px;
-}
-
-.skeleton-bar {
-  height: 12px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--card-border) 60%, transparent) 0%,
-    color-mix(in oklab, var(--accent) 25%, var(--card-border)) 50%,
-    color-mix(in oklab, var(--card-border) 60%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-.skeleton-bar--title { height: 18px; width: 55%; }
-.skeleton-bar--sub   { height: 10px; width: 35%; opacity: 0.75; }
-.skeleton-bar--line  { height: 12px; flex: 1; }
-.skeleton-bar--line-short { height: 12px; flex: 1; max-width: 65%; }
-
-.skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.skeleton-dot {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--card-border) 60%, transparent) 0%,
-    color-mix(in oklab, var(--accent) 25%, var(--card-border)) 50%,
-    color-mix(in oklab, var(--card-border) 60%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes skeleton-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
 }
 
 @keyframes shimmer-text {
@@ -505,14 +484,12 @@ input[type="number"] {
 }
 /* Page-shell bottom padding: clears fixed BottomNav + home indicator */
 .pb-safe-nav {
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card-orbit-ring,
   .pcard,
-  .skeleton-bar,
-  .skeleton-dot,
   .animate-shimmer-text,
   .animate-badge-sheen,
   .animate-rank-border-breathe,
@@ -539,4 +516,56 @@ input[type="number"] {
 @keyframes lb-shine {
   0%   { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+}
+
+/* Splash cards dealt one after another */
+@keyframes deal {
+  0%, 100% { transform: translateY(0); }
+  15%      { transform: translateY(-10px); }
+  30%      { transform: translateY(0); }
+}
+.animate-deal { animation: deal 1.8s ease-in-out infinite; }
+
+.animate-sheet-in { animation: lb-sheet 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-deal,
+  .animate-sheet-in { animation: none; }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* Drifting gradient text. Elo shades (top three of a locked session) stay dark
+   enough to read on the matching metal card; seat hashtags stay light enough to
+   read on the felt. */
+.elo-metal,
+.title-tag {
+  background-image: linear-gradient(90deg, var(--m1), var(--m2), var(--m3), var(--m2), var(--m1));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: elo-metal 2.4s linear infinite;
+}
+.elo-metal--gold   { --m1: #4a2c00; --m2: #8a5a00; --m3: #c28a00; }
+.elo-metal--silver { --m1: #111827; --m2: #475569; --m3: #8492a6; }
+.elo-metal--bronze { --m1: #4a1c05; --m2: #8f3d0f; --m3: #c9621f; }
+/* The winner's final chips. */
+.elo-metal--purple { --m1: #3b0764; --m2: #7e22ce; --m3: #c026d3; }
+/* A shadow keeps the light letters crisp on green; text-shadow would show
+   through the clipped fill. */
+.title-tag { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6)); }
+.title-tag--godlike  { --m1: #f3e0ff; --m2: #e29bff; --m3: #a9d4ff; }
+.title-tag--predator { --m1: #ffe3e3; --m2: #ff9a9a; --m3: #ffc48a; }
+.title-tag--veteran  { --m1: #fff9d6; --m2: #ffe45c; --m3: #ffb938; }
+@keyframes elo-metal {
+  from { background-position: 200% 0; }
+  to   { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elo-metal,
+  .title-tag { animation: none; }
 }

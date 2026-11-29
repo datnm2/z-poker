@@ -22,7 +22,7 @@ type Metric = "chips" | "avg";
 
 const fmt = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString()}`;
 const tone = (n: number) =>
-  n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-slate-400";
+  n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-white/60";
 
 const PODIUM = [
   { ring: "from-yellow-200 via-amber-400 to-yellow-600", chip: "bg-amber-400", text: "text-amber-300", medal: "🥇" },
@@ -33,7 +33,7 @@ const PODIUM = [
 function Avatar({ e, size }: { e: Entry; size: number }) {
   return (
     <div
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-700 font-black text-white"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/15 font-black text-white"
       style={{ width: size, height: size, fontSize: size / 2.4 }}
     >
       {e.avatarUrl ? (
@@ -146,7 +146,7 @@ export function ChipStackLeaderboard({
         style={{
           animation: "lb-sheet 0.35s cubic-bezier(.2,.9,.3,1) both",
           background:
-            "radial-gradient(ellipse at 50% -10%, rgba(251,191,36,.22), transparent 55%), radial-gradient(circle at 15% 100%, rgba(16,185,129,.18), transparent 50%), linear-gradient(180deg,#0b1220,#07101a)",
+            "radial-gradient(ellipse at 50% -10%, rgba(251,191,36,.22), transparent 55%), radial-gradient(circle at 15% 100%, rgba(16,185,129,.18), transparent 50%), linear-gradient(180deg,#122715,#0a170c)",
         }}
       >
         <div className="relative px-4 pb-3 pt-4 text-center">
@@ -154,7 +154,7 @@ export function ChipStackLeaderboard({
             type="button"
             onClick={onClose}
             aria-label={t("stackLb.close")}
-            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg active:scale-90"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-lg active:scale-90"
           >
             ✕
           </button>
@@ -169,7 +169,7 @@ export function ChipStackLeaderboard({
           >
             🏆 {t("stackLb.title")}
           </h2>
-          <p className="mt-0.5 text-[11px] text-slate-400">{t("stackLb.subtitle")}</p>
+          <p className="mt-0.5 text-[11px] text-white/60">{t("stackLb.subtitle")}</p>
 
           <div className="relative mx-auto mt-3 grid max-w-xs grid-cols-2 rounded-full border border-white/10 bg-black/40 p-1">
             <span
@@ -182,7 +182,7 @@ export function ChipStackLeaderboard({
                 type="button"
                 onClick={() => setMetric(m)}
                 className={`relative z-10 min-h-9 text-xs font-bold transition-colors ${
-                  metric === m ? "text-black" : "text-slate-300"
+                  metric === m ? "text-black" : "text-white/70"
                 }`}
               >
                 {m === "chips" ? "🪙 " : "🎯 "}
@@ -196,13 +196,13 @@ export function ChipStackLeaderboard({
           {!rows && !error && (
             <div className="space-y-2 py-2">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-14 animate-pulse rounded-xl bg-white/5" />
+                <div key={i} className="h-14 animate-pulse rounded-2xl bg-white/5" />
               ))}
             </div>
           )}
           {error && <p className="py-10 text-center text-sm text-red-400">{t("stackLb.error")}</p>}
           {rows && rows.length === 0 && (
-            <p className="py-10 text-center text-sm text-slate-400">{t("stackLb.empty")}</p>
+            <p className="py-10 text-center text-sm text-white/60">{t("stackLb.empty")}</p>
           )}
 
           {top.length > 0 && (
@@ -249,14 +249,14 @@ export function ChipStackLeaderboard({
                   <Link
                     href={`/player/${e.id}`}
                     onClick={onClose}
-                    className={`block rounded-xl border px-3 py-2 transition active:scale-[0.98] ${
+                    className={`block rounded-2xl border px-3 py-2 transition active:scale-[0.98] ${
                       mine
                         ? "border-amber-400/70 bg-amber-400/10 shadow-[0_0_16px_rgba(251,191,36,.25)]"
-                        : "border-white/5 bg-white/[0.04]"
+                        : "border-transparent bg-white/[0.08]"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 text-center text-sm font-black tabular-nums text-slate-400">{rank}</span>
+                      <span className="w-7 text-center text-sm font-black tabular-nums text-white/60">{rank}</span>
                       <Avatar e={e} size={34} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 truncate text-sm font-bold">
@@ -267,7 +267,7 @@ export function ChipStackLeaderboard({
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] tabular-nums text-slate-400">
+                        <div className="text-[10px] tabular-nums text-white/60">
                           {e.games} {t("stack.games")} · {e.wins}W-{e.losses}L
                         </div>
                       </div>
