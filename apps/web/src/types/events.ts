@@ -36,6 +36,7 @@ export interface SessionPlayerWithPlayer {
     name: string;
     elo: number;
     avatarUrl: string | null;
+    email: string;
     jackpot: number;
   };
 }

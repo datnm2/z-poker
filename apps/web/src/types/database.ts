@@ -80,7 +80,16 @@ export interface SeasonRecapDto {
   totalGames: number;
   hardest: (SeasonPlayerRef & { games: number })[];
   topWinrate: (SeasonPlayerRef & { wins: number; games: number; pct: number })[];
+  // Optional: absent in recaps cached before these metrics existed.
+  totalPlayers?: number;
+  totalChipsMoved?: number;
+  topEarners?: (SeasonPlayerRef & { net: number; games: number })[];
+  topAvgBuyins?: (SeasonPlayerRef & { avgBuyins: number; games: number })[];
+  eloClimbers?: (SeasonPlayerRef & { gain: number; games: number })[];
+  bustKings?: (SeasonPlayerRef & { busts: number; games: number })[];
+  jackpots?: (SeasonPlayerRef & { total: number; count: number })[];
   records: {
+    biggestWin?: (SeasonPlayerRef & { net: number; sessionId: string }) | null;
     chipRatio: (SeasonPlayerRef & { ratio: number; sessionId: string }) | null;
     biggestTable: { sessionId: string; playerCount: number; playedDate: string } | null;
     biggestEloGain: (SeasonPlayerRef & { gain: number; sessionId: string }) | null;

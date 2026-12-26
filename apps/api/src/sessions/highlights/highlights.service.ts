@@ -117,7 +117,7 @@ export class HighlightsService {
         targetCount,
         persona,
       );
-      const raw = await this.ai.generateJson<{
+      const { data: raw, model } = await this.ai.generateJson<{
         items: SessionHighlights["items"];
       }>(prompt, {
         schema: HIGHLIGHTS_SCHEMA,
@@ -128,7 +128,7 @@ export class HighlightsService {
 
       const highlights: SessionHighlights = {
         generatedAt: new Date().toISOString(),
-        model: this.ai.getDefaultModel(),
+        model,
         items: (raw.items ?? []).slice(0, targetCount),
         personaId: persona.id,
         personaName: persona.displayName,

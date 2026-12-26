@@ -175,6 +175,7 @@ export class EmailService {
         's.buy_in AS "buyIn"',
         'sp.elo_before AS "eloBefore"',
         'sp.elo_after AS "eloAfter"',
+        'sp.jackpot_paid AS "jackpotPaid"',
         's.locked_at AS "lockedAt"',
         's.created_at AS "playedDate"',
       ])
@@ -222,6 +223,7 @@ export class EmailService {
         's.buy_in AS "buyIn"',
         'sp.elo_before AS "eloBefore"',
         'sp.elo_after AS "eloAfter"',
+        'sp.jackpot_paid AS "jackpotPaid"',
         's.locked_at AS "lockedAt"',
         's.created_at AS "playedDate"',
       ])
