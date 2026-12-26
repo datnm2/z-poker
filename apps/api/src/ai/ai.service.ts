@@ -9,10 +9,20 @@ export interface GenerateOptions {
   temperature?: number;
   topP?: number;
   topK?: number;
+  // Try this slower, higher-quality model once (key1, no retries, own timeout)
+  // before the regular fast chain.
+  premiumModel?: { model: string; timeoutMs: number };
 }
+
+export const PREMIUM_RECAP_MODEL = { model: "gemini-4-hydrogen", timeoutMs: 150_000 };
 
 export interface GenerateJsonOptions<T> extends GenerateOptions {
   schema: ResponseSchema;
+}
+
+export interface GenerateJsonResult<T> {
+  data: T;
+  model: string; // model that actually produced the response (may be a fallback)
 }
 
 interface KeyClient {
@@ -25,14 +35,18 @@ interface Attempt {
   key: KeyClient;
   model: string;
   isFallback: boolean; // true if not the very first (primary key + primary model)
+  timeoutMs: number;
+  retries: number;
 }
+
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 @Injectable()
 export class AiService implements OnModuleInit {
   private readonly logger = new Logger(AiService.name);
   private keys: KeyClient[] = [];
   private defaultModel = "gemini-3-flash-preview";
-  private fallbackModel = "gemini-2.5-flash";
+  private fallbackModels: string[] = [];
 
   constructor(private readonly config: ConfigService) {}
 
@@ -68,24 +82,36 @@ export class AiService implements OnModuleInit {
   /**
    * Builds the ordered fallback chain:
    *   1. key1 + requested/default model
-   *   2. key1 + fallback model   (only when caller didn't pin a model)
-   *   3. key2 + requested/default model, then key2 + fallback model (if key2 exists)
+   *   2. key1 + each fallback model   (only when caller didn't pin a model)
+   *   3. same model order for key2 (if key2 exists)
    * Stops at step 1 if the caller pinned an explicit model — but still tries
    * other keys, since quota is per-key.
    */
-  private buildChain(requestedModel?: string): Attempt[] {
+  private buildChain(requestedModel?: string, premium?: GenerateOptions["premiumModel"]): Attempt[] {
     const primaryModel = requestedModel ?? this.defaultModel;
     const models = requestedModel
       ? [requestedModel]
-      : [this.defaultModel, this.fallbackModel];
+      : [this.defaultModel, ...this.fallbackModels];
 
     const chain: Attempt[] = [];
+    if (premium && !requestedModel) {
+      chain.push({
+        key: this.keys[0],
+        model: premium.model,
+        isFallback: false,
+        timeoutMs: premium.timeoutMs,
+        retries: 1,
+      });
+    }
     for (const key of this.keys) {
       for (const model of models) {
         chain.push({
           key,
           model,
-          isFallback: !(key.label === this.keys[0].label && model === primaryModel),
+          isFallback:
+            chain.length > 0 || !(key.label === this.keys[0].label && model === primaryModel),
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+          retries: 3,
         });
       }
     }
@@ -93,39 +119,50 @@ export class AiService implements OnModuleInit {
   }
 
   async generateText(prompt: string, opts?: GenerateOptions): Promise<string> {
-    return this.runChain(
+    const { out } = await this.runChain(
       "generateText",
-      opts?.model,
+      opts,
       (attempt) =>
         attempt.key.client
-          .getGenerativeModel({
-            model: attempt.model,
-            systemInstruction: opts?.systemInstruction,
-            generationConfig: this.samplingConfig(opts),
-          })
+          .getGenerativeModel(
+            {
+              model: attempt.model,
+              systemInstruction: opts?.systemInstruction,
+              generationConfig: this.samplingConfig(opts),
+            },
+            { timeout: attempt.timeoutMs },
+          )
           .generateContent(prompt),
       (res) => res.response.text(),
     );
+    return out;
   }
 
-  async generateJson<T>(prompt: string, opts: GenerateJsonOptions<T>): Promise<T> {
-    return this.runChain(
+  async generateJson<T>(
+    prompt: string,
+    opts: GenerateJsonOptions<T>,
+  ): Promise<GenerateJsonResult<T>> {
+    const { out, model } = await this.runChain(
       "generateJson",
-      opts.model,
+      opts,
       (attempt) =>
         attempt.key.client
-          .getGenerativeModel({
-            model: attempt.model,
-            systemInstruction: opts.systemInstruction,
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: opts.schema,
-              ...this.samplingConfig(opts),
+          .getGenerativeModel(
+            {
+              model: attempt.model,
+              systemInstruction: opts.systemInstruction,
+              generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: opts.schema,
+                ...this.samplingConfig(opts),
+              },
             },
-          })
+            { timeout: attempt.timeoutMs },
+          )
           .generateContent(prompt),
       (res) => JSON.parse(res.response.text()) as T,
     );
+    return { data: out, model };
   }
 
   // Walks the fallback chain. Each attempt gets per-call retries (withRetry)
@@ -133,24 +170,27 @@ export class AiService implements OnModuleInit {
   // (key, model) combo as long as the error is fallback-worthy (5xx or 429).
   private async runChain<R, Out>(
     op: string,
-    requestedModel: string | undefined,
+    opts: GenerateOptions | undefined,
     run: (attempt: Attempt) => Promise<R>,
     extract: (res: R) => Out,
-  ): Promise<Out> {
-    const chain = this.buildChain(requestedModel);
+  ): Promise<{ out: Out; model: string }> {
+    const chain = this.buildChain(opts?.model, opts?.premiumModel);
+    const premiumCount = opts?.premiumModel && !opts?.model ? 1 : 0;
     let lastErr: unknown;
 
     for (let i = 0; i < chain.length; i++) {
       const attempt = chain[i];
       const tag = `[key=${attempt.key.label} model=${attempt.model}]${attempt.isFallback ? " (fallback)" : ""}`;
       try {
-        const res = await this.withRetry(() => run(attempt));
-        this.logger.log(`Gemini ${op} OK ${tag}`);
-        return extract(res);
+        const started = Date.now();
+        const res = await this.withRetry(() => run(attempt), attempt.retries);
+        const out = extract(res);
+        this.logger.log(`Gemini ${op} OK ${tag} in ${Date.now() - started}ms`);
+        return { out, model: attempt.model };
       } catch (err) {
         lastErr = err;
         const isLast = i === chain.length - 1;
-        if (this.shouldFallback(err) && !isLast) {
+        if ((i < premiumCount || this.shouldFallback(err)) && !isLast) {
           this.logger.warn(`Gemini ${op} failed ${tag}, trying next: ${(err as Error).message}`);
           continue;
         }
@@ -206,7 +246,7 @@ export class AiService implements OnModuleInit {
   // undici/node network failures: connection reset, timeout, DNS, or the
   // generic "fetch failed" wrapper Gemini's SDK surfaces for all of these.
   private isNetworkError(msg: string): boolean {
-    return /fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|socket hang up|network/i.test(
+    return /fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|socket hang up|network|abort|timed? ?out/i.test(
       msg,
     );
   }
