@@ -163,6 +163,8 @@ export const en = {
     "Or stay as Dealer — you can edit chips & lock without joining",
   "session.manage.addPlayer": "Add player",
   "session.manage.pick": "Pick a player…",
+  "session.manage.loading": "Loading players…",
+  "session.manage.noneLeft": "Everyone is already in this session",
   "session.manage.remove": "Remove",
   "session.manage.removeConfirm": "Remove this player from the session?",
   "session.manage.need": "{n} more player(s) needed before the dealer can add/remove players",

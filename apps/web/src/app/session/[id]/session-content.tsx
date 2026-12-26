@@ -18,7 +18,17 @@ import type { TFunction } from "@/providers/i18n-provider";
 import { getSessionTitle, getEloTier, getDivisionInfo } from "@/lib/ranks";
 
 interface PlayerRow extends SessionPlayer {
-  player: Pick<Player, "id" | "name" | "elo" | "avatarUrl" | "jackpot">;
+  player: Pick<Player, "id" | "name" | "elo" | "avatarUrl" | "email" | "jackpot">;
+}
+
+function PickerAvatar({ player }: { player: Pick<Player, "name" | "avatarUrl"> }) {
+  return player.avatarUrl ? (
+    <img src={player.avatarUrl} alt="" className="h-9 w-9 flex-shrink-0 rounded-full" />
+  ) : (
+    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-slate-300">
+      {player.name.charAt(0).toUpperCase()}
+    </span>
+  );
 }
 
 interface SessionDetail {
@@ -957,21 +967,36 @@ function SessionContent() {
           </div>
         )}
         {canManagePlayers && showAddPicker && !session.isLocked && (
-          <select
-            className="mb-2 min-h-11 w-full rounded-xl border border-card-border bg-card px-3 text-sm"
-            value=""
-            onChange={(e) => {
-              addOtherPlayer(e.target.value);
-              setShowAddPicker(false);
-            }}
-          >
-            <option value="">{t("session.manage.pick")}</option>
-            {(domainPlayers ?? [])
-              .filter((dp) => !players.some((p) => p.playerId === dp.id))
-              .map((dp) => (
-                <option key={dp.id} value={dp.id}>{dp.name}</option>
-              ))}
-          </select>
+          <div className="mb-2 max-h-72 overflow-y-auto rounded-xl border border-card-border bg-card">
+            {domainPlayers === null ? (
+              <p className="px-3 py-4 text-center text-sm text-muted">{t("session.manage.loading")}</p>
+            ) : (
+              (() => {
+                const candidates = domainPlayers.filter((dp) => !players.some((p) => p.playerId === dp.id));
+                if (candidates.length === 0) {
+                  return <p className="px-3 py-4 text-center text-sm text-muted">{t("session.manage.noneLeft")}</p>;
+                }
+                return candidates.map((dp) => (
+                  <button
+                    key={dp.id}
+                    type="button"
+                    onClick={() => {
+                      addOtherPlayer(dp.id);
+                      setShowAddPicker(false);
+                    }}
+                    className="flex min-h-14 w-full items-center gap-3 border-b border-card-border px-3 py-2 text-left last:border-b-0 active:bg-slate-700/50"
+                  >
+                    <PickerAvatar player={dp} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{dp.name}</span>
+                      <span className="block truncate text-xs text-muted">{dp.email}</span>
+                    </span>
+                    <span className="flex-shrink-0 text-xs text-muted">{dp.elo}</span>
+                  </button>
+                ));
+              })()
+            )}
+          </div>
         )}
         {!session.isLocked && players.length === 0 && (
           <p className="rounded-xl border border-dashed border-card-border px-4 py-6 text-center text-sm text-muted">
@@ -1034,6 +1059,9 @@ function SessionContent() {
                       </span>
                     )}
                   </div>
+                  {canManagePlayers && (
+                    <div className="truncate text-xs text-muted">{sp.player.email}</div>
+                  )}
                   {session.isLocked && rank !== null && sp.chipsEnd != null && (() => {
                     const title = getSessionTitle(rank, resultPlayers.length, sp.chipsEnd, session.buyIn);
                     return (
