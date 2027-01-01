@@ -13,7 +13,7 @@ export function GuideCard({
 }) {
   const { t } = useI18n();
   return (
-    <div className="rounded-xl border border-card-border bg-card p-4">
+    <div className="rounded-2xl bg-card p-4">
       <h3 className="font-semibold text-foreground">{t(titleKey)}</h3>
       <p className="mt-1 text-sm leading-relaxed text-muted">{t(bodyKey)}</p>
     </div>
@@ -28,7 +28,7 @@ export function Disclosure({
   children: ReactNode;
 }) {
   return (
-    <details className="group rounded-xl border border-card-border bg-card">
+    <details className="group rounded-2xl bg-card [&_.rounded-2xl]:bg-tile">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
         <span>{label}</span>
         <svg

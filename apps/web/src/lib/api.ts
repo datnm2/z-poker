@@ -80,14 +80,20 @@ export function streamUrl(path: string, ticket: string): string {
 export async function fetchSseTicket(
   getToken: TokenGetter,
 ): Promise<string | null> {
-  const token = await getToken();
-  if (!token) return null;
-  const res = await fetch(`${API_URL}/auth/sse-ticket`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  const body = (await res.json()) as { ticket: string };
-  return body.ticket;
+  // Any failure returns null so the caller backs off and retries. Clerk's
+  // getToken throws when offline, and fetch throws on network errors.
+  try {
+    const token = await getToken();
+    if (!token) return null;
+    const res = await fetch(`${API_URL}/auth/sse-ticket`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { ticket: string };
+    return body.ticket;
+  } catch {
+    return null;
+  }
 }

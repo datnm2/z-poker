@@ -4,31 +4,29 @@ import Link from "next/link";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import { BottomNav } from "@/components/bottom-nav";
-import { ELO_TIERS } from "@/lib/ranks";
+import { CardPodium } from "@/components/card-podium";
+import { LeaderboardRow } from "@/components/leaderboard-row";
+import { TierList } from "@/components/tier-list";
+import { Icon } from "@/components/ui/icon";
+import { MedalCard, NumberCard } from "@/components/ui/playing-card";
+import { Chip, FormDots } from "@/components/ui/stat-chips";
+import type { GameResult } from "@/types/database";
 
-const MOCK_PLAYERS = [
-  { name: "Cá Mập #1", elo: 1685, tierIdx: 0 },
-  { name: "Tay Săn #2", elo: 1512, tierIdx: 1 },
-  { name: "Lão Làng #3", elo: 1378, tierIdx: 2 },
-] as const;
-
-const MEDAL = [
-  { ring: "ring-amber-400", bg: "bg-amber-400/20", text: "text-amber-400", medalBg: "bg-amber-400", medalText: "text-slate-900", label: "1ST" },
-  { ring: "ring-slate-400", bg: "bg-slate-400/20", text: "text-slate-300", medalBg: "bg-slate-300", medalText: "text-slate-900", label: "2ND" },
-  { ring: "ring-amber-700", bg: "bg-amber-700/20", text: "text-amber-600", medalBg: "bg-amber-700", medalText: "text-white", label: "3RD" },
+const MOCK_PLAYERS: { name: string; elo: number; form: GameResult[] }[] = [
+  { name: "Cá Mập", elo: 1685, form: [] },
+  { name: "Tay Săn", elo: 1412, form: [] },
+  { name: "Lão Làng", elo: 1328, form: [] },
+  { name: "Tay Mơ", elo: 1262, form: ["W", "L", "W", "W", "L"] },
+  { name: "Lính Mới", elo: 1188, form: ["L", "L", "W", "L", "W"] },
 ];
 
-const HOW_STEPS = [
-  { icon: "🎲", key: "landing.how1" as const },
-  { icon: "⚡", key: "landing.how2" as const },
-  { icon: "🏆", key: "landing.how3" as const },
-];
+const HOW_STEPS = ["landing.how1", "landing.how2", "landing.how3"] as const;
 
 const WHY_CARDS = [
-  { icon: "🥪", titleKey: "landing.why1.title" as const, bodyKey: "landing.why1.body" as const, accent: "from-amber-400/20 to-transparent" },
-  { icon: "📈", titleKey: "landing.why2.title" as const, bodyKey: "landing.why2.body" as const, accent: "from-emerald-400/20 to-transparent" },
-  { icon: "🏢", titleKey: "landing.why3.title" as const, bodyKey: "landing.why3.body" as const, accent: "from-blue-400/20 to-transparent" },
-];
+  { icon: "clock", titleKey: "landing.why1.title", bodyKey: "landing.why1.body" },
+  { icon: "chart", titleKey: "landing.why2.title", bodyKey: "landing.why2.body" },
+  { icon: "team", titleKey: "landing.why3.title", bodyKey: "landing.why3.body" },
+] as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://zpoker.vercel.app";
 
@@ -71,7 +69,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
   const showSignIn = variant === "public";
 
   return (
-    <div className={`mx-auto w-full max-w-lg px-4 pt-12 ${showSignIn ? "pb-12" : "pb-safe-nav"}`}>
+    <div className={`mx-auto w-full max-w-lg px-4 pt-16 ${showSignIn ? "pb-12" : "pb-safe-nav"}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(LANDING_JSON_LD) }}
@@ -79,8 +77,12 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Hero */}
       <section className="flex flex-col items-center text-center">
-        <div className="animate-pop-in text-5xl">🃏</div>
-        <h1 className="mt-2 bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-4xl font-black tracking-tight text-transparent">
+        <div className="animate-pop-in flex items-center justify-center pb-2" aria-hidden>
+          <MedalCard place={2} fontSize={30} className="-mr-3 translate-y-1 -rotate-12 shadow-lg" />
+          <MedalCard place={1} fontSize={34} className="z-10 shadow-xl" />
+          <MedalCard place={3} fontSize={30} className="-ml-3 translate-y-1 rotate-12 shadow-lg" />
+        </div>
+        <h1 className="mt-2 text-4xl font-black tracking-tight text-accent">
           Z-Poker
         </h1>
         <p className="mt-3 text-balance text-xl font-bold leading-snug text-foreground">
@@ -93,7 +95,7 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
         {showSignIn && (
           <button
             onClick={signInWithGoogle}
-            className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
+            className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
           >
             <GoogleIcon />
             {t("login.signInGoogle")}
@@ -110,30 +112,24 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
         </Link>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-card-border bg-card/60 px-3 py-1 text-[11px] font-medium text-muted">
-            <span>🏢</span>
-            <span>{t("landing.domainPill")}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-            {t("landing.funPill")}
-          </span>
+          <Chip>{t("landing.domainPill")}</Chip>
+          <Chip tone="good">{t("landing.funPill")}</Chip>
         </div>
       </section>
 
       {/* Why Z-Poker — core insight */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.whyTitle")}</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.whyTitle")}</h2>
         <div className="space-y-2">
           {WHY_CARDS.map((card, i) => (
             <div
               key={card.titleKey}
-              className={`animate-slide-in relative overflow-hidden rounded-xl border border-card-border bg-card p-4`}
+              className="animate-slide-in rounded-2xl bg-card p-4"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${card.accent}`} />
-              <div className="relative flex gap-3">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900/40 text-xl">
-                  {card.icon}
+              <div className="flex gap-3">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-tile text-accent">
+                  <Icon name={card.icon} size={20} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-bold text-foreground">{t(card.titleKey)}</h3>
@@ -147,117 +143,66 @@ export function LandingContent({ variant = "public" }: { variant?: LandingVarian
 
       {/* Mock leaderboard preview */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.previewTitle")}</h2>
-        <div className="relative overflow-hidden rounded-2xl border border-card-border bg-card/50 p-3">
-          <div className="space-y-2">
-            {MOCK_PLAYERS.map((p, i) => {
-              const tier = ELO_TIERS[p.tierIdx];
-              const medal = MEDAL[i];
-              const isFirst = i === 0;
-              return (
-                <div
-                  key={p.name}
-                  className={`animate-slide-in flex items-center gap-3 rounded-xl border p-3 ${
-                    isFirst
-                      ? "border-accent/40 bg-gradient-to-r from-accent/10 to-card animate-pulse-glow"
-                      : "border-card-border bg-card"
-                  }`}
-                  style={{ animationDelay: `${i * 80}ms` }}
-                >
-                  <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ring-2 ${medal.ring} ${medal.bg} ${medal.text}`}>
-                    {medal.label}
-                  </span>
-                  <div className="flex flex-1 min-w-0 flex-col gap-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-foreground">{p.name}</span>
-                      <span className={`font-mono text-lg font-bold tabular-nums ${isFirst ? "text-accent" : "text-foreground"}`}>
-                        {p.elo}
-                      </span>
-                    </div>
-                    <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${tier.bgClass} ${tier.colorClass}`}>
-                      {tier.icon} {t(tier.key)}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
-            <span className="rounded-full bg-slate-900/80 px-3 py-1 text-[10px] font-medium text-muted backdrop-blur">
-              {t("landing.previewDemo")}
-            </span>
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card/80 to-transparent" />
-        </div>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.previewTitle")}</h2>
+        <CardPodium
+          linked={false}
+          hint={t("landing.previewDemo")}
+          entries={MOCK_PLAYERS.slice(0, 3).map((p) => ({
+            ...p,
+            id: p.name,
+            avatarUrl: null,
+            stats: [{ label: "Elo", value: p.elo }],
+          }))}
+        />
+        <ol className="mt-4 space-y-2">
+          {MOCK_PLAYERS.slice(3).map((p, i) => (
+            <LeaderboardRow
+              key={p.name}
+              rank={i + 4}
+              index={i}
+              name={p.name}
+              avatarUrl={null}
+              elo={p.elo}
+              note={<FormDots results={p.form} />}
+            />
+          ))}
+        </ol>
       </section>
 
       {/* Rank ladder */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.tiersTitle")}</h2>
-        <div className="space-y-1.5">
-          {ELO_TIERS.map((tier, i) => (
-            <div
-              key={tier.key}
-              className={`animate-slide-in flex items-center justify-between gap-3 rounded-xl border border-card-border ${tier.bgClass} px-3 py-2.5`}
-              style={{ animationDelay: `${i * 50}ms` }}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xl">{tier.icon}</span>
-                <span className={`truncate text-sm font-bold ${tier.colorClass}`}>{t(tier.key)}</span>
-              </div>
-              <span className="flex-shrink-0 font-mono text-[11px] font-semibold text-muted">
-                {tier.minElo === -Infinity
-                  ? `< ${tier.maxElo}`
-                  : tier.maxElo === Infinity
-                  ? `${tier.minElo}+`
-                  : `${tier.minElo}–${tier.maxElo - 1}`}
-              </span>
-            </div>
-          ))}
+        <h2 className="mb-3 text-lg font-bold">{t("landing.tiersTitle")}</h2>
+        <div className="rounded-2xl bg-card px-4 py-1">
+          <TierList />
         </div>
       </section>
 
       {/* How it works */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-muted">{t("landing.howTitle")}</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("landing.howTitle")}</h2>
         <div className="space-y-2">
-          {HOW_STEPS.map((step, i) => (
-            <div
-              key={step.key}
-              className="flex items-center gap-3 rounded-xl border border-card-border bg-card px-3 py-3"
-            >
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-lg">
-                {step.icon}
-              </span>
-              <div className="flex flex-1 items-center gap-2">
-                <span className="font-mono text-xs font-bold text-accent">{i + 1}</span>
-                <span className="text-sm text-foreground">{t(step.key)}</span>
-              </div>
+          {HOW_STEPS.map((key, i) => (
+            <div key={key} className="flex min-h-16 items-center gap-3 rounded-2xl bg-card px-4 py-3">
+              <NumberCard rank={i + 1} />
+              <span className="text-sm font-medium">{t(key)}</span>
             </div>
           ))}
         </div>
       </section>
 
       {/* Disclaimer — for fun, no real money */}
-      <section className="mt-10 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
-        <div className="flex gap-3">
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-lg">
-            🎉
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-emerald-300">{t("landing.disclaimerTitle")}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-muted">{t("landing.disclaimerBody")}</p>
-          </div>
-        </div>
+      <section className="mt-10 rounded-2xl bg-card p-4">
+        <h3 className="text-sm font-bold text-success">{t("landing.disclaimerTitle")}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted">{t("landing.disclaimerBody")}</p>
       </section>
 
       {/* Footer CTA repeat — only for public variant */}
       {showSignIn && (
-        <section className="mt-6 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/10 via-card to-card p-5 text-center">
+        <section className="mt-6 rounded-2xl bg-card p-5 text-center">
           <p className="text-base font-bold text-foreground">{t("landing.footerCta")}</p>
           <button
             onClick={signInWithGoogle}
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
+            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-bold text-accent-contrast shadow-lg shadow-accent/30 transition-all duration-150 active:scale-[0.97]"
           >
             <GoogleIcon />
             {t("login.signInGoogle")}

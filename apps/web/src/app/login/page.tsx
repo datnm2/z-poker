@@ -20,11 +20,11 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col px-4">
-      <div className="flex items-center pt-4 pr-24">
+    <div className="relative flex min-h-dvh flex-col px-4">
+      <div className="flex items-center pt-16">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 rounded-lg border border-card-border bg-card/60 px-2.5 py-1 text-xs text-muted transition active:scale-95 active:text-foreground"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-card px-4 text-xs font-bold transition active:scale-95"
         >
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -38,11 +38,11 @@ export default function LoginPage() {
           {/* Brand */}
           <div className="flex flex-col items-center">
             <div className="animate-pop-in text-5xl">🃏</div>
-            <h1 className="mt-2 bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-4xl font-black tracking-tight text-transparent">
+            <h1 className="mt-2 text-4xl font-black tracking-tight text-accent">
               Z-Poker
             </h1>
             <p className="mt-2 text-sm text-muted">{t("login.tagline")}</p>
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-success-surface px-3 py-1 text-[11px] font-semibold text-success">
               {t("landing.funPill")}
             </span>
           </div>
@@ -52,10 +52,10 @@ export default function LoginPage() {
             {valueProps.map((v, i) => (
               <li
                 key={v.key}
-                className="animate-slide-in flex items-center gap-3 rounded-xl border border-card-border bg-card/60 px-3 py-2.5"
+                className="animate-slide-in flex items-center gap-3 rounded-2xl bg-card px-4 py-3"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-base">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-tile text-base">
                   {v.icon}
                 </span>
                 <span className="text-sm text-foreground">{t(v.key)}</span>
@@ -67,7 +67,7 @@ export default function LoginPage() {
           <div className="space-y-3">
             <button
               onClick={signInWithGoogle}
-              className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-black/20 transition hover:bg-slate-100 active:scale-[0.98]"
+              className="flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-black/20 transition hover:bg-slate-100 active:scale-[0.98]"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24">
                 <path

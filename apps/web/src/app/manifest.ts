@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Office Poker Elo Tracker",
     start_url: "/",
     display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#f59e0b",
+    background_color: "#122715",
+    theme_color: "#122715",
     icons: [
       { src: "/icon", sizes: "64x64", type: "image/png" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

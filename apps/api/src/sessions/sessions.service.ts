@@ -626,15 +626,15 @@ export class SessionsService {
       where: { id: sessionPlayerId, sessionId },
     });
     if (!sp) throw new NotFoundException("Session player not found");
-    if (sp.playerId === session.createdBy) {
-      throw new BadRequestException("Dealer cannot remove themselves");
-    }
-    await this.assertDealerManageAllowed(session);
+    // The dealer may leave the table at any time and still runs the session;
+    // the minimum only guards against removing other people.
+    const isSelf = sp.playerId === user.userId;
+    if (!isSelf) await this.assertDealerManageAllowed(session);
 
     await this.sessionPlayers.delete({ id: sessionPlayerId, sessionId });
     this.logger.log(
       JSON.stringify({
-        event: "player.removed_by_creator",
+        event: isSelf ? "player.dealer_left" : "player.removed_by_creator",
         sessionId,
         sessionPlayerId,
         targetPlayerId: sp.playerId,

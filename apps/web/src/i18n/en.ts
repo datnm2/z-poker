@@ -19,7 +19,7 @@ export const en = {
   "login.valueDomain": "Grouped by your company email",
   "login.valueRealtime": "Elo updates right after each game",
   "login.valueTiers": "6 tiers from Fish to Poker God",
-  "login.backToLanding": "← Back to home",
+  "login.backToLanding": "Back to home",
 
   // Landing (logged-out home)
   "landing.headline": "Lunch-break poker, with real Elo.",
@@ -46,22 +46,27 @@ export const en = {
   "landing.how2": "Time's up? Enter your remaining chips",
   "landing.how3": "Lock the session → Elo stacks up over time",
   "landing.footerCta": "Ready to climb?",
-  "landing.funPill": "🎉 Just for fun — no real money",
+  "landing.funPill": "Just for fun — no real money",
   "landing.disclaimerTitle": "For fun, not gambling",
   "landing.disclaimerBody":
     "Z-Poker uses virtual chips to track Elo and add some fun to lunch breaks. No real money, not gambling, no betting encouraged. Any cash settlement between players is outside the app's scope.",
 
   // Nav
+  "common.close": "Close",
   "nav.leaderboard": "Leaderboard",
   "nav.play": "Play",
   "nav.profile": "Profile",
   "nav.guide": "Guide",
 
   // Play page
+  "play.activeCount": "Playing now: {n}",
+  "play.tileJoin": "Join session",
+  "play.tileCreate": "Create session",
+  "sessions.statusPlaying": "Playing",
+  "sessions.statusEnded": "Ended",
+  "sessions.title": "Sessions",
   "play.title": "Play",
-  "play.slogan": "Join an open session or start a new one.",
   "play.emptyTitle": "No sessions are open right now",
-  "play.emptySubtitle": "Start a new session to get going.",
 
   // Leaderboard
   "leaderboard.resetIn": "Leaderboard resets quarterly (",
@@ -72,6 +77,7 @@ export const en = {
   "seasons.list.empty": "No season has ended yet.",
   "seasons.list.games": "{n} games",
   "seasons.list.players": "{n} players",
+  "seasons.detail.watch": "Watch highlights",
   "seasons.detail.title": "Season {key} standings",
   "seasons.detail.empty": "No data for this season.",
   "seasons.detail.gamesShort": "games",
@@ -113,6 +119,10 @@ export const en = {
   "leaderboard.streakHot": "Hot Streak",
   "leaderboard.streakCold": "Tilting Hard",
   "leaderboard.recentForm": "Recent form",
+  "leaderboard.tapToFlip": "Tap a card to flip it",
+  "leaderboard.viewProfile": "View profile",
+  "leaderboard.cardDivision": "Division",
+  "leaderboard.cardGames": "Games",
   "leaderboard.tierCount": "%d players",
   "leaderboard.tierEmpty": "not yet appeared",
   "leaderboard.colPlayer": "Other Players",
@@ -121,6 +131,17 @@ export const en = {
     "Elo rating — gain or lose points each session based on chip results",
 
   // Session
+  "session.seat.notEntered": "no chips entered",
+  "session.sheet.enterMine": "Enter my chips",
+  "session.sheet.tapHint": "Tap a seat to view or enter chips",
+  "session.sheet.next": "Next: {name}",
+  "session.sheet.profile": "View profile",
+  "session.sheet.remaining": "{n} chips left to account for, including this seat",
+  "session.manage.none": "Everyone is already at the table.",
+  "session.fx.winStreak": "Win streak",
+  "session.fx.jackpot": "Jackpot",
+  "session.results.chipLeader": "Chip leader",
+  "session.results.place": "Place {n}",
   "session.title": "Session",
   "session.locked": "Locked",
   "session.open": "Open",
@@ -136,9 +157,7 @@ export const en = {
   "session.maxLoss": "Max loss",
   "session.chipsEntered": "Chips entered",
   "session.remainingToAccount": "Remaining",
-  "session.playersConfirmed": "Players confirmed",
   "session.readyToLock": "Ready to lock",
-  "session.offBy": "off by",
   "session.cheatWarning": "🚨 Someone's hiding chips! Total is short by",
   "session.extraWarning": "⚠️ Extra chips detected! Total is over by",
   "session.lockErrorNotReady":
@@ -157,7 +176,6 @@ export const en = {
   "session.buyIn": "Buy-in",
   "session.createdBy": "Host",
   "session.host": "Host",
-  "session.waitingForHost": "Waiting for host to finalize...",
   "session.allChipsReady": "Chips confirmed — waiting for host to lock",
   "session.hype1": "Who climbed? Who crashed? Elo reveal incoming...",
   "session.hype2": "The table has spoken. Results are almost in.",
@@ -172,19 +190,28 @@ export const en = {
   "session.rankedDown": "Dropped to",
   "session.streakIncluded.win": "incl. {bonus} win streak bonus",
   "session.streakIncluded.loss": "incl. {bonus} cold streak penalty",
-  "session.rank": "Rank",
   "session.dealer": "Dealer",
-  "session.dealerHint":
-    "Or stay as Dealer — you can edit chips & lock without joining",
+  "session.you": "You",
+  "session.leave": "Leave table",
+  "session.leaveTitle": "Leave the table?",
+  "session.leaveHint": "You stay the dealer: you can still edit chips, manage players and lock the session. This game won't count toward your Elo.",
+  "session.stay": "Keep playing",
+  "session.sitDown": "Join table",
+  "session.dealerSeated": "You're playing",
+  "session.dealerSeatedHint": "You stay the dealer if you leave",
+  "session.dealerOnly": "You're dealing only",
+  "session.dealerOnlyHint": "No chips, no Elo change",
+  "session.manage.title": "Manage players",
+  "session.manage.seated": "At the table",
+  "session.manage.add": "Add",
+  "session.manage.keep": "Keep",
+  "session.manage.chipsLost": "The {n} chips entered will be cleared.",
+  "session.manage.removeHint": "They can rejoin while the session is open.",
   "session.manage.addPlayer": "Add player",
-  "session.manage.pick": "Pick a player…",
-  "session.manage.loading": "Loading players…",
-  "session.manage.noneLeft": "Everyone is already in this session",
   "session.manage.remove": "Remove",
-  "session.manage.removeConfirm": "Remove this player from the session?",
+  "session.manage.removeConfirm": "Remove this player?",
   "session.manage.need": "{n} more player(s) needed before the dealer can add/remove players",
   "session.empty": "No one yet — waiting for players to join",
-  "session.fighters": "Fighters",
   "session.sortedByElo": "sorted by Elo",
   "session.joinHype":
     "Jump in — your Elo is on the line. Show them who's boss.",
@@ -214,6 +241,14 @@ export const en = {
   "share.og.descriptionNoMc": "Buy-in {buyIn} chips · {players} players",
 
   // Profile
+  "profile.bio.godlike": "The whole office hopes you skip lunch today.",
+  "profile.bio.predator": "Smells a loose chip from across the table.",
+  "profile.bio.veteran": "Has seen enough bad beats to stay calm.",
+  "profile.bio.novice": "Learning fast. Don't look away.",
+  "profile.bio.rookie": "Still green, never short on nerve.",
+  "profile.bio.fish": "The table's friendliest sponsor.",
+  "profile.showAll": "Show all {n} sessions",
+  "profile.showLess": "Show less",
   "profile.editName": "Edit name",
   "profile.saveName": "Save",
   "profile.namePlaceholder": "Your display name",
@@ -274,13 +309,13 @@ export const en = {
     "Z-Poker helps your office track poker sessions and rank players using the Elo rating system.",
   "guide.howToPlay.step1.title": "1. Create a session",
   "guide.howToPlay.step1.body":
-    'From the leaderboard, tap "+ New Session", choose a game mode (Physical Cards or Online — more coming), set the buy-in (default: 100 chips), then tap Create. Multiple sessions can be open at the same time.',
+    'Open the "Play" tab and tap "Create session". Choose the game mode (Physical Cards — online is coming), set the buy-in (default: 100 chips), then tap Create. Multiple sessions can be open at the same time.',
   "guide.howToPlay.step2.title": "2. Join the session",
   "guide.howToPlay.step2.body":
-    'Players join by tapping an active session on the leaderboard and pressing "Join Session". The host (creator) can choose to play as a Dealer — they get full control without using a seat.',
+    'On the "Play" tab tap "Join session", then "Join Session" on a table that is playing. The host (creator) can instead stay a Dealer — full control without using a seat.',
   "guide.howToPlay.step3.title": "3. Count your chips",
   "guide.howToPlay.step3.body":
-    "When the game ends, each player enters their own remaining chips and confirms. The host can edit chips for everyone and see a live progress bar showing how many players have confirmed.",
+    'When the game ends, each player taps their seat, enters their remaining chips and confirms. The host can enter or edit chips for everyone and see how many chips and players are accounted for.',
   "guide.howToPlay.step4.title": "4. Lock & calculate",
   "guide.howToPlay.step4.body":
     'Only the host can lock the session. Once the chip progress bar turns green (total matches buy-in × players), the "Lock & Calculate Elo" button activates. Tapping it finalizes the session and immediately updates everyone\'s Elo.',
@@ -302,13 +337,13 @@ export const en = {
   "guide.roles.title": "Roles",
   "guide.roles.intro":
     "Z-Poker has two roles in a session: Player and Dealer (Host).",
-  "guide.roles.player.title": "🃏 Player",
+  "guide.roles.player.title": "Player",
   "guide.roles.player.body":
     "Joins the session and takes a seat. Enters their own chip count after the game. Elo is updated when the session is locked.",
-  "guide.roles.dealer.title": "🎟️ Dealer / Host",
+  "guide.roles.dealer.title": "Dealer / Host",
   "guide.roles.dealer.body":
     "The session creator. Can choose to play as a Dealer — standing outside the game to manage it. As Dealer, you can edit chip counts for all players and lock the session without occupying a seat. Your Elo is not affected.",
-  "guide.roles.gameMode.title": "🃏 Physical vs 💻 Online",
+  "guide.roles.gameMode.title": "Physical vs Online",
   "guide.roles.gameMode.body":
     "Physical Cards: you play with real cards at the table and use Z-Poker only to track chips and Elo. Online mode is coming soon — it will integrate directly with online poker platforms.",
 
@@ -412,16 +447,16 @@ export const en = {
   "guide.quickStart.title": "Get started in 60 seconds",
   "guide.quickStart.step1.title": "Create a session",
   "guide.quickStart.step1.body":
-    'Tap "+ New game" on the leaderboard and set the buy-in (default 100 chips).',
+    'Open "Play", tap "Create session" and set the buy-in (default 100 chips).',
   "guide.quickStart.step2.title": "Join the table",
   "guide.quickStart.step2.body":
-    'Open an active session and tap "Join session".',
+    'In "Play" tap "Join session", then "Join Session" on an open table.',
   "guide.quickStart.step3.title": "Play poker",
   "guide.quickStart.step3.body":
     "Play real cards at the table — Z-Poker handles chips and points.",
   "guide.quickStart.step4.title": "Enter chips",
   "guide.quickStart.step4.body":
-    "When the game ends, everyone enters their remaining chips and confirms.",
+    'When the game ends, everyone taps their seat, enters their remaining chips and confirms.',
   "guide.quickStart.step5.title": "Lock & get Elo",
   "guide.quickStart.step5.body":
     "The host locks the session — Elo updates instantly for the whole table.",
@@ -464,6 +499,11 @@ export const en = {
   "guide.example.loss": "Lost −60 chips",
   "guide.example.streak": "3-win streak",
 
+  "streak.wins": "{n} wins in a row",
+  "streak.losses": "{n} losses in a row",
+  "leaderboard.cardForm": "Form",
+  "guide.stars.title": "Three stars in every tier",
+  "session.seatsEntered": "{n}/{total} players",
   "rank.division": "Rank",
   "rank.eloToNext": "to next tier",
   "rank.toNextRank": "{n} elo to reach",
@@ -486,12 +526,8 @@ export const en = {
   "game.sponsor": "Sponsor",
 
   // Session History page
-  "sessions.history.title": "All Sessions In Domain",
   "sessions.history.empty": "No locked sessions yet.",
-  "sessions.history.players": "players",
   "sessions.history.loading": "Loading…",
-  "sessions.history.buyIn": "Buy-in",
-  "sessions.history.dealer": "Dealer",
   "sessions.history.topWinner": "Top winner",
   "sessions.history.chips": "chips",
 

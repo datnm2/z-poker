@@ -30,9 +30,9 @@ export const ELO_TIERS: EloTier[] = [
   {
     key: "rank.predator",
     icon: "🦈",
-    colorClass: "text-red-600",
-    bgClass: "bg-red-600/15",
-    fillClass: "bg-red-600",
+    colorClass: "text-red-400",
+    bgClass: "bg-red-500/20",
+    fillClass: "bg-red-500",
     minElo: 1335,
     maxElo: 1425,
     hasDivisions: true,
@@ -85,6 +85,25 @@ export function getEloTier(elo: number): EloTier {
   return ELO_TIERS.find((t) => elo >= t.minElo) ?? ELO_TIERS[ELO_TIERS.length - 1];
 }
 
+/** "1335–1424", open-ended for the top and bottom tiers. */
+export function tierRange({ minElo, maxElo }: EloTier): string {
+  if (minElo === -Infinity) return `< ${maxElo}`;
+  if (maxElo === Infinity) return `${minElo}+`;
+  return `${minElo}–${maxElo - 1}`;
+}
+
+/** What is left to the next star or tier, or null at the very top. */
+export function nextStep(elo: number): { amount: number; stars: number | null; fillPct: number } | null {
+  const tier = getEloTier(elo);
+  const div = getDivisionInfo(elo);
+  if (div.eloToNext === null) return null;
+  return {
+    amount: div.eloToNext,
+    stars: div.isRankUp ? null : div.stars + 1,
+    fillPct: tier.hasDivisions ? (div.stars - 1 + div.progressPct / 100) * (100 / 3) : div.progressPct,
+  };
+}
+
 export interface DivisionInfo {
   stars: number; // 1, 2, 3 — or 0 for ranks without divisions
   progressPct: number; // 0–100 within current division (or within rank for no-div ranks)
@@ -130,45 +149,6 @@ export function getDivisionInfo(elo: number): DivisionInfo {
     nextTierKey: isRankUp ? (nextTier?.key ?? null) : null,
     isRankUp,
   };
-}
-
-export interface StreakStyle {
-  label: string; // series of W or L characters
-  classes: string;
-  isHot: boolean;
-}
-
-export function getStreakStyle(streak: number): StreakStyle | null {
-  const cap = 5;
-  if (streak >= 3) {
-    return {
-      label: "W".repeat(Math.min(streak, cap)),
-      classes: "border-amber-400/50 bg-amber-400/15 text-amber-300 tracking-[0.2em]",
-      isHot: true,
-    };
-  }
-  if (streak === 2) {
-    return {
-      label: "WW",
-      classes: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300 tracking-[0.2em]",
-      isHot: true,
-    };
-  }
-  if (streak <= -3) {
-    return {
-      label: "L".repeat(Math.min(Math.abs(streak), cap)),
-      classes: "border-red-400/50 bg-red-400/15 text-red-300 tracking-[0.2em]",
-      isHot: false,
-    };
-  }
-  if (streak === -2) {
-    return {
-      label: "LL",
-      classes: "border-red-400/30 bg-red-400/10 text-red-400 tracking-[0.2em]",
-      isHot: false,
-    };
-  }
-  return null;
 }
 
 export interface SessionTitle {

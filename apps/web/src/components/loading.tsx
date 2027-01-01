@@ -30,7 +30,7 @@ const SUITS = [
   { char: "\u2666", name: "diamond" },
 ] as const;
 
-function CardOrbit({ variant }: { variant: "md" | "lg" | "full" }) {
+function CardOrbit({ variant }: { variant: "md" | "lg" }) {
   return (
     <div
       role="status"
@@ -65,51 +65,36 @@ function CardOrbit({ variant }: { variant: "md" | "lg" | "full" }) {
   );
 }
 
-function SkeletonBackdrop() {
+// The five community cards from the Figma splash screen.
+const SPLASH_CARDS = [
+  { rank: "Q", suit: "\u2660", red: false },
+  { rank: "4", suit: "\u2666", red: true },
+  { rank: "J", suit: "\u2666", red: true },
+  { rank: "J", suit: "\u2665", red: true },
+  { rank: "K", suit: "\u2665", red: true },
+];
+
+function SplashTable() {
   return (
-    <div aria-hidden className="skeleton-backdrop">
-      <div className="skeleton-card">
-        <div className="skeleton-bar skeleton-bar--title" />
-        <div className="skeleton-bar skeleton-bar--sub" />
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line" />
-        </div>
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line" />
-        </div>
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line-short" />
-        </div>
-      </div>
-      <div className="skeleton-card skeleton-card--compact">
-        <div className="skeleton-bar skeleton-bar--line" />
-        <div className="skeleton-bar skeleton-bar--line-short" />
-      </div>
-      <div className="skeleton-card">
-        <div className="skeleton-bar skeleton-bar--title" />
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line" />
-        </div>
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line" />
-        </div>
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line-short" />
-        </div>
-        <div className="skeleton-row">
-          <div className="skeleton-dot" />
-          <div className="skeleton-bar skeleton-bar--line" />
-        </div>
-      </div>
-      <div className="skeleton-card skeleton-card--compact">
-        <div className="skeleton-bar skeleton-bar--line" />
-        <div className="skeleton-bar skeleton-bar--line-short" />
+    <div
+      role="status"
+      aria-label="Loading"
+      className="flex aspect-square w-[min(88vw,342px)] items-center justify-center rounded-full bg-[#66bf5a] shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
+    >
+      <div aria-hidden className="flex gap-1.5">
+        {SPLASH_CARDS.map((card, i) => (
+          <span
+            key={`${card.rank}${card.suit}`}
+            className={`animate-deal flex h-14 w-10 flex-col items-center justify-between rounded-sm bg-white py-1 leading-none shadow-md ${
+              card.red ? "text-red-600" : "text-black"
+            }`}
+            style={{ animationDelay: `${i * 120}ms` }}
+          >
+            <span className="font-display text-xs font-bold">{card.rank}</span>
+            <span className="text-lg leading-none">{card.suit}</span>
+            <span className="rotate-180 font-display text-xs font-bold">{card.rank}</span>
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -147,19 +132,20 @@ export function Loading({ size = "md", fullscreen, className = "", scope = "glob
   if (fullscreen) {
     const tips = t("loading.tips") as unknown as string[];
     const tip = tips[tipIndex % tips.length];
-    
+
     return (
-      <div className="relative min-h-screen overflow-hidden">
-        <SkeletonBackdrop />
-        <div
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center px-6 ${className}`}
-        >
-          <div className="flex flex-col items-center gap-5 rounded-3xl border border-card-border/60 bg-background/70 px-8 py-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md">
-            <CardOrbit variant="full" />
-            <p className="max-w-[14rem] text-center text-[13px] font-medium italic tracking-wide text-muted animate-pulse">
-              &ldquo;{tip}&rdquo;
-            </p>
-          </div>
+      <div className={`flex min-h-dvh flex-col ${className}`}>
+        <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6">
+          <SplashTable />
+          <p className="max-w-[16rem] text-center text-[13px] font-medium italic text-muted">
+            &ldquo;{tip}&rdquo;
+          </p>
+        </div>
+        <div className="mb-8 bg-card px-6 py-3 text-center">
+          <p className="font-display text-sm font-bold">Z-Poker</p>
+          <p className="mt-1 text-xs text-muted">
+            {t("footer.poweredBy")} {t("footer.brand")}
+          </p>
         </div>
       </div>
     );

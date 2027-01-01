@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type ErrorStateProps = {
   message?: string | null;
@@ -23,8 +25,8 @@ export function ErrorState({ message, status, onRetry, fullscreen }: ErrorStateP
   };
 
   const content = (
-    <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-card-border bg-card px-6 py-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/15 text-2xl">
+    <Card className="flex w-full max-w-sm flex-col items-center gap-4 px-6 py-8 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-surface text-2xl">
         {isUnauthorized ? "🔒" : "⚠️"}
       </div>
       <div className="space-y-1">
@@ -36,28 +38,22 @@ export function ErrorState({ message, status, onRetry, fullscreen }: ErrorStateP
         </p>
       </div>
       {isUnauthorized ? (
-        <button
-          onClick={handleLogin}
-          className="min-h-11 w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition-all duration-150 active:scale-[0.97]"
-        >
+        <Button onClick={handleLogin} className="w-full">
           {t("error.goToLogin")}
-        </button>
+        </Button>
       ) : (
         onRetry && (
-          <button
-            onClick={onRetry}
-            className="min-h-11 w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition-all duration-150 active:scale-[0.97]"
-          >
+          <Button onClick={onRetry} className="w-full">
             {t("error.retry")}
-          </button>
+          </Button>
         )
       )}
-    </div>
+    </Card>
   );
 
   if (fullscreen) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex min-h-dvh items-center justify-center px-4">
         {content}
       </div>
     );
