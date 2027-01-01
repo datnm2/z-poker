@@ -9,7 +9,9 @@ import { ChipStackCard, type PlayerStack } from "@/components/chip-stack-card";
 import { ApiError } from "@/lib/api";
 import { HISTORY_LIMIT, winRecord } from "@/lib/stats";
 import type { Player } from "@/types/database";
-import { getEloTier, getDivisionInfo, ELO_TIERS } from "@/lib/ranks";
+import { ELO_TIERS, nextStep } from "@/lib/ranks";
+import { TierProgress } from "@/components/tier-progress";
+import { Chip } from "@/components/ui/stat-chips";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { RecentSessions, type SessionRecord } from "@/components/profile/recent-sessions";
 
@@ -104,70 +106,18 @@ export function PlayerProfile({
     setEloHover(Math.min(Math.max(i, 0), n - 1));
   };
 
-  const tier = getEloTier(player.elo);
-  const divInfo = getDivisionInfo(player.elo);
   return (
     <div>
       <ProfileCard player={player} name={name ?? player.name} wins={wins} totalGames={totalGames} />
 
       <RecentSessions key={`recent-${playerId}`} sessions={sessions} />
 
-      {/* Rank progress card */}
-      {divInfo.eloToNext !== null && (() => {
-        const fillPct = tier.hasDivisions
-          ? (divInfo.stars - 1) * 33.33 + divInfo.progressPct * 0.3333
-          : divInfo.progressPct;
-        const nextTier = divInfo.nextTierKey
-          ? ELO_TIERS.find((tt) => tt.key === divInfo.nextTierKey)
-          : null;
-        const targetStars = "★".repeat(Math.min(3, divInfo.stars + 1));
-        const labelText = nextTier
-          ? t("rank.toNextRank").replace("{n}", String(divInfo.eloToNext))
-          : t("rank.toNextDiv")
-              .replace("{n}", String(divInfo.eloToNext))
-              .replace("{stars}", targetStars);
-        return (
-          <div className="mt-6 rounded-2xl bg-card p-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted">{t("profile.rankProgress")}</span>
-            </div>
-            <div className="relative h-7 w-full overflow-hidden rounded-md bg-[#1a2f21] ring-1 ring-inset ring-white/5">
-              <div
-                className={`absolute inset-y-0 left-0 rounded-md ${tier.fillClass} animate-bar-fill`}
-                style={{
-                  ["--bar-target" as string]: `${fillPct}%`,
-                  boxShadow: `0 0 8px -2px var(--accent)`,
-                }}
-              >
-                <div
-                  className="absolute inset-y-0 -inset-x-4 animate-bar-shimmer pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%)",
-                  }}
-                />
-              </div>
-              {tier.hasDivisions && (
-                <>
-                  <div className="absolute inset-y-0 w-[2px] bg-black/40" style={{ left: "33.33%" }} />
-                  <div className="absolute inset-y-0 w-[2px] bg-black/40" style={{ left: "66.66%" }} />
-                </>
-              )}
-              <span className="absolute inset-y-0 left-2 flex items-center pr-[100px] text-[11px] font-semibold leading-none text-white/95 truncate drop-shadow">
-                {labelText}
-              </span>
-              {nextTier && (
-                <span
-                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded bg-black/45 px-1.5 py-[3px] text-[11px] font-bold leading-none ${nextTier.colorClass}`}
-                >
-                  <span>{nextTier.icon}</span>
-                  <span className="max-w-[80px] truncate">{t(nextTier.key)}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        );
-      })()}
+      {nextStep(player.elo) && (
+        <section className="mt-6 rounded-2xl bg-card p-4">
+          <h2 className="mb-3 text-sm font-bold">{t("profile.rankProgress")}</h2>
+          <TierProgress elo={player.elo} />
+        </section>
+      )}
 
       {/* Elo chart */}
       {eloHistory.length > 1 && (
@@ -178,14 +128,14 @@ export function PlayerProfile({
             </h2>
             <div className="flex items-center gap-1.5">
               {peakElo != null && (
-                <span className="rounded-full bg-success-surface px-2 py-0.5 text-[10px] font-bold text-success">
-                  📈 {t("profile.peak")} {peakElo}
-                </span>
+                <Chip tone="good">
+                  {t("profile.peak")} {peakElo}
+                </Chip>
               )}
               {showLowest && lowestElo != null && (
-                <span className="rounded-full bg-danger-surface px-2 py-0.5 text-[10px] font-bold text-danger">
-                  📉 {t("profile.lowest")} {lowestElo}
-                </span>
+                <Chip tone="bad">
+                  {t("profile.lowest")} {lowestElo}
+                </Chip>
               )}
             </div>
           </div>
@@ -211,13 +161,7 @@ export function PlayerProfile({
               const lowestIdx = showLowest && lowestElo != null ? eloHistory.indexOf(lowestElo) : -1;
               const lastIdx = points.length - 1;
 
-              const TIER_BOUNDARIES = [
-                { elo: 1600, color: "#a78bfa" },
-                { elo: 1450, color: "#60a5fa" },
-                { elo: 1300, color: "#34d399" },
-                { elo: 1150, color: "#facc15" },
-                { elo: 1000, color: "#fb923c" },
-              ];
+              const TIER_BOUNDARIES = ELO_TIERS.filter((tier) => tier.minElo !== -Infinity);
 
               return (
                 <svg viewBox="0 0 300 100" className="w-full" preserveAspectRatio="none">
@@ -229,16 +173,16 @@ export function PlayerProfile({
                   </defs>
 
                   {/* Tier boundary dashed lines */}
-                  {TIER_BOUNDARIES.filter((b) => b.elo >= eloMin && b.elo <= eloMax).map((b) => {
-                    const y = 96 - ((b.elo - eloMin) / eloRange) * 92;
+                  {TIER_BOUNDARIES.filter((b) => b.minElo >= eloMin && b.minElo <= eloMax).map((b) => {
+                    const y = 96 - ((b.minElo - eloMin) / eloRange) * 92;
                     return (
                       <line
-                        key={b.elo}
+                        key={b.key}
                         x1="0"
                         x2="300"
                         y1={y}
                         y2={y}
-                        stroke={b.color}
+                        stroke="currentColor"
                         strokeWidth="1"
                         strokeDasharray="2,3"
                         opacity="0.22"

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 import "./card-fx.css";
 
 // Fixed layouts (no randomness) so server and client render the same markup.
@@ -55,7 +56,6 @@ function CoinBurst() {
           style={{ left: `${c.x}%`, top: `${c.y}%`, "--dx": `${c.dx}px`, "--dy": `${c.dy}px`, ...delay(i * 0.37) } as CSSProperties}
         />
       ))}
-      <span className="fx-pot absolute -right-2 -top-3">💰</span>
     </span>
   );
 }
@@ -87,13 +87,13 @@ export function CardFx({ fire, jackpot, children }: Props) {
       <span className="absolute -top-3 left-4 z-20 flex gap-1.5">
         {jackpot && (
           <span className="fx-tag fx-tag--gold">
-            <span aria-hidden>💥 </span>
+            <Icon name="pot" size={13} />
             {jackpot}
           </span>
         )}
         {fire && (
           <span className="fx-tag fx-tag--fire">
-            <span aria-hidden>🔥 </span>
+            <Icon name="flame" size={13} />
             {fire}
           </span>
         )}

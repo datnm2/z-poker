@@ -47,6 +47,7 @@ function WaitingBanner() {
 }
 
 interface Props {
+  /** Players only; the dealer joins from the card at the top. */
   canJoin: boolean;
   isCreator: boolean;
   /** Non-dealer participant who still has to enter chips. */
@@ -82,11 +83,11 @@ export function DealerBar(p: Props) {
 
       {p.canJoin && (
         <div>
-          <button type="button" onClick={p.onJoin} className={p.isCreator ? PILL_DARK : PILL_LIGHT}>
+          <button type="button" onClick={p.onJoin} className={PILL_LIGHT}>
             {t("session.joinSession")}
           </button>
           <p className="mt-1.5 text-center text-xs italic text-white/80">
-            {t(p.isCreator ? "session.dealerHint" : "session.joinHype")}
+            {t("session.joinHype")}
           </p>
         </div>
       )}

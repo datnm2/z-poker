@@ -41,7 +41,7 @@ export function ResultsTable({ players, buyIn, justLocked, onSelect }: Props) {
           return (
             <li
               key={row.id}
-              className={`${justLocked ? "animate-slide-in" : ""} ${fire || jackpot ? "py-1.5" : ""}`}
+              className={`${justLocked ? "animate-slide-in" : ""} ${fire || jackpot ? "pt-2.5" : ""}`}
               style={justLocked ? { animationDelay: `${delay}ms`, opacity: 0, animationFillMode: "forwards" } : undefined}
             >
               <RankCard
@@ -54,7 +54,7 @@ export function ResultsTable({ players, buyIn, justLocked, onSelect }: Props) {
                 subtitle={
                   <>
                     {t("session.results.place").replace("{n}", String(place))}
-                    {place === 1 && ` - ${t("session.results.chipLeader")}`}
+                    {place === 1 && ` · ${t("session.results.chipLeader")}`}
                   </>
                 }
                 // Final chips, with profit or loss against the buy-in.
@@ -74,9 +74,9 @@ export function ResultsTable({ players, buyIn, justLocked, onSelect }: Props) {
                   <span className="flex flex-shrink-0 items-center gap-1.5 tabular-nums">
                     <span className={`text-xs ${tone.muted}`}>{t("session.elo")}</span>
                     {/* Top three: moving gradient in the metal of their place. */}
-                    <span className={`text-sm ${tone.metal ? `${tone.metal} font-black` : "font-bold"}`}>{elo}</span>
+                    <span className={`font-mono text-sm ${tone.metal ? `${tone.metal} font-black` : "font-bold"}`}>{elo}</span>
                     {eloDelta != null && (
-                      <span className={`text-xs font-bold ${eloDelta >= 0 ? tone.up : tone.down}`}>
+                      <span className={`font-mono text-xs font-bold ${eloDelta >= 0 ? tone.up : tone.down}`}>
                         ({eloDelta >= 0 ? "+" : ""}
                         {eloDelta})
                       </span>

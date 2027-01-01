@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { useI18n } from "@/providers/i18n-provider";
 import { useAuth } from "@/providers/auth-provider";
-import { getStreakStyle } from "@/lib/ranks";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { JackpotChip, StreakChip } from "@/components/ui/stat-chips";
 import type { TranslationKey } from "@/i18n/translations";
 import { Disclosure, GuideCard } from "./guide-cards";
-import { TierLadder } from "./tier-ladder";
+import { StarLadder, StreakTable, TierLadder } from "./tier-ladder";
 import { EloExampleCard } from "./elo-example-card";
 
 type TabId = "gameplay" | "elo" | "stack" | "jackpot" | "poker101";
 
-const TABS: { id: TabId; labelKey: TranslationKey; icon: string }[] = [
-  { id: "gameplay", labelKey: "guide.tab.gameplay", icon: "📖" },
-  { id: "elo", labelKey: "guide.tab.elo", icon: "🏆" },
-  { id: "stack", labelKey: "guide.tab.stack", icon: "🪙" },
-  { id: "jackpot", labelKey: "guide.tab.jackpot", icon: "💰" },
-  { id: "poker101", labelKey: "guide.tab.poker101", icon: "🃏" },
+const TABS: { id: TabId; labelKey: TranslationKey; icon: IconName }[] = [
+  { id: "gameplay", labelKey: "guide.tab.gameplay", icon: "book" },
+  { id: "elo", labelKey: "guide.tab.elo", icon: "cup" },
+  { id: "stack", labelKey: "guide.tab.stack", icon: "coin" },
+  { id: "jackpot", labelKey: "guide.tab.jackpot", icon: "pot" },
+  { id: "poker101", labelKey: "guide.tab.poker101", icon: "spade" },
 ];
 
 type Item = { titleKey: TranslationKey; bodyKey: TranslationKey };
@@ -122,15 +123,13 @@ function EloTab() {
             bodyKey="guide.elo.summary.body"
           />
           <TierLadder currentElo={player?.elo} />
+          <StarLadder />
           <EloExampleCard />
           <GuideCard
             titleKey="guide.elo.starting.title"
             bodyKey="guide.elo.starting.body"
           />
-          <GuideCard
-            titleKey="guide.elo.streak.title"
-            bodyKey="guide.elo.streak.body"
-          />
+          <StreakTable />
           <GuideCard
             titleKey="guide.elo.seasonReset.title"
             bodyKey="guide.elo.seasonReset.body"
@@ -160,7 +159,6 @@ const JACKPOT_CONDITIONS: TranslationKey[] = [
 function JackpotTab() {
   const { t } = useI18n();
   const { player } = useAuth();
-  const streak = player ? getStreakStyle(player.currentStreak) : null;
 
   const flow: { it: Item; checklist?: boolean }[] = [
     {
@@ -191,21 +189,10 @@ function JackpotTab() {
         {t("guide.jackpot.intro")}
       </p>
       {player && player.jackpot > 0 && (
-        <div className="mt-4 flex items-center gap-2">
-          <div className="animate-pulse-glow flex items-center gap-1.5 rounded-full bg-amber-300 px-4 py-1 text-xs font-black text-amber-950">
-            <span className="text-sm">💰</span>
-            <span className="uppercase tracking-wider">
-              {t("guide.jackpot.yourPot")}:
-            </span>
-            <span className="text-sm tabular-nums">{player.jackpot}</span>
-          </div>
-          {streak && player.currentStreak < 0 && (
-            <span
-              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${streak.classes}`}
-            >
-              {streak.label}
-            </span>
-          )}
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-card p-4">
+          <span className="min-w-0 flex-1 text-sm font-bold">{t("guide.jackpot.yourPot")}</span>
+          {player.currentStreak < 0 && <StreakChip streak={player.currentStreak} size="lg" />}
+          <JackpotChip amount={player.jackpot} size="lg" />
         </div>
       )}
       <div className="mt-4 space-y-3">
@@ -278,9 +265,7 @@ export function GuideTabs() {
                   : "text-muted hover:bg-tile"
               }`}
             >
-              <span className="text-base leading-none" aria-hidden>
-                {tab.icon}
-              </span>
+              <Icon name={tab.icon} size={18} />
               <span className="w-full truncate text-center">{t(tab.labelKey)}</span>
             </button>
           ))}

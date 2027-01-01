@@ -1,0 +1,88 @@
+/* Tier tags. Everything is sized in em, so font-size alone scales a tag.
+   Each tag has one motif that plays every 6 seconds; --d staggers them so a
+   list does not move in step. Surfaces: default follows the theme, --paper is a
+   light card in both themes, --felt is the green table in both themes. */
+.tg{--d:0s;position:relative;display:inline-flex;align-items:center;gap:.4em;height:2.15em;padding:0 .85em;border-radius:99px;font-family:var(--font-display);font-weight:800;line-height:1;white-space:nowrap;flex:none}
+.tg-xs{font-size:10px;padding:0 .7em;gap:.3em}
+.tg-sm{font-size:11px}
+.tg-lg{font-size:14px}
+.tg svg{display:block;flex:none;overflow:visible}
+.tg .s{font-size:.8em;letter-spacing:-.02em}
+.tg-god{background:#160b26;color:#fce08f;box-shadow:inset 0 0 0 .1em #d9b24c;z-index:0;padding-right:.6em}
+.tg-god{box-shadow:inset 0 0 0 .1em #8a6a24,0 0 .7em rgba(252,208,104,.35)}
+.tg .glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 .14em #ffd76a) drop-shadow(0 0 .4em rgba(255,190,60,.9))}
+.tg .glow rect{x:.05em;y:.05em;width:calc(100% - .1em);height:calc(100% - .1em);rx:1.03em;fill:none;stroke:#f2b632;stroke-width:.1em;stroke-linecap:round;stroke-dasharray:var(--l) calc(100px - var(--l));stroke-dashoffset:var(--l);animation:tg-run 2.8s linear var(--d) infinite both}
+.tg .glow .a{--l:38px;opacity:.45}
+.tg .glow .b{--l:24px;stroke:#ffd76a;opacity:.8}
+.tg .glow .c{--l:9px;stroke:#fffbe8;stroke-width:.15em}
+@keyframes tg-run{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:calc(var(--l) - 100px)}}
+.tg-hunter{background:#c81e1e;color:#fff;padding-right:.6em}
+.tg-vet{background:#f5a524;color:#1c1206;padding-right:.6em}
+.tg-novice{background:#1d4f6b;color:#d9f1ff}
+:root[data-theme="light"] .tg-novice:not(.tg--felt),.tg-novice.tg--paper{background:#d6edfa;color:#0b4a6b}
+.tg-rookie{box-shadow:inset 0 0 0 1px #34d399;color:#6ee7b7}
+:root[data-theme="light"] .tg-rookie:not(.tg--felt),.tg-rookie.tg--paper{box-shadow:inset 0 0 0 1px #059669;color:#047857}
+.tg-fish{color:var(--muted);padding:0 .2em}
+.tg .fan{position:relative;width:1.95em;height:1.5em;flex:none}
+.tg .k{position:absolute;left:.47em;top:.05em;width:1em;height:1.4em;border-radius:.16em;background:#fff;box-shadow:0 0 0 .05em rgba(0,0,0,.45);display:grid;place-items:center;font:800 .95em/1 var(--font-display);color:#111;animation:tg-orbit 6s cubic-bezier(.45,.1,.4,1) var(--d) infinite both}
+.tg .k span{font-size:.85em;line-height:1}
+.tg .k{transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.tg .k1{--r:-20deg;--x:-.42em;--y:.06em}
+.tg .k2{--r:0deg;--x:0em;--y:-.04em;color:#dc2626;animation-delay:calc(var(--d) + .13s)}
+.tg .k3{--r:20deg;--x:.42em;--y:.06em;animation-delay:calc(var(--d) + .26s)}
+@keyframes tg-orbit{
+0%{transform:translate(var(--x),var(--y)) rotate(var(--r));z-index:1}
+4%{transform:translate(calc(var(--x) + .5em),.9em) rotate(40deg) scale(1.1);z-index:1}
+10%{transform:translate(-2.8em,1.75em) rotate(150deg) scale(1.25);z-index:1}
+16%{transform:translate(-5.9em,.9em) rotate(230deg) scale(1.05);z-index:1}
+17%{z-index:-1}
+21%{transform:translate(-5.2em,-1.2em) rotate(290deg) scale(.8);z-index:-1}
+27%{transform:translate(-2.4em,-1.8em) rotate(340deg) scale(.75);z-index:-1}
+28%{z-index:1}
+33%{transform:translate(calc(var(--x) + .5em),-.9em) rotate(calc(360deg + var(--r))) scale(1);z-index:1}
+38%,100%{transform:translate(var(--x),var(--y)) rotate(calc(360deg + var(--r)));z-index:1}}
+.tg .wolf{width:2em;height:1.9em;align-self:flex-end;fill:currentColor}
+.tg .wh{transform-origin:20px 32px;animation:tg-howl 6s ease-in-out var(--d) infinite both}
+.tg .wj{transform-origin:28px 31px;animation:tg-jaw 6s ease-in-out var(--d) infinite both}
+.tg .ww{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:0;animation:tg-wave 6s linear var(--d) infinite both}
+.tg .ww2{animation-delay:calc(var(--d) + .18s)}
+@keyframes tg-howl{0%,100%{transform:rotate(0)}8%,16%{transform:rotate(42deg)}26%{transform:rotate(-7deg)}30%,36%,42%,48%{transform:rotate(-3deg)}33%,39%,45%{transform:rotate(-6deg)}56%{transform:rotate(0)}}
+@keyframes tg-jaw{0%,100%{transform:rotate(0)}8%,18%{transform:rotate(-12deg)}26%,50%{transform:rotate(9deg)}56%{transform:rotate(0)}}
+@keyframes tg-wave{0%,24%,54%,100%{opacity:0}28%,36%,44%{opacity:.95}32%,40%,49%{opacity:.25}}
+.tg .sage{overflow:hidden!important;width:2.26em;height:1.95em;align-self:flex-end;fill:currentColor}
+.tg .sb{transform-origin:20px 20px;animation:tg-beard 6s ease-in-out var(--d) infinite both}
+.tg .sh{stroke:#f5a524;stroke-width:1.8;stroke-linejoin:round;animation:tg-stroke 6s ease-in-out var(--d) infinite both}
+@keyframes tg-stroke{0%,52%,100%{transform:translate(0,0)}14%{transform:translate(9px,6px)}20%{transform:translate(9px,1px)}27%{transform:translate(0,0)}41%{transform:translate(9px,6px)}47%{transform:translate(9px,1px)}}
+@keyframes tg-beard{0%,52%,100%{transform:rotate(0)}14%,41%{transform:rotate(3deg)}27%{transform:rotate(-4deg)}}
+.tg-novice{--tb:#1d4f6b;padding-right:.65em}
+:root[data-theme="light"] .tg-novice:not(.tg--felt),.tg-novice.tg--paper{--tb:#d6edfa}
+.tg-rookie{padding-right:.65em}
+.tg-fish{background:var(--tile);padding:0 .65em 0 .85em}
+.tg .flick{width:1.5em;height:1.75em;align-self:flex-end;fill:currentColor}
+.tg .sprout{width:1.45em;height:1.5em;align-self:flex-end;margin-bottom:.2em;fill:currentColor}
+.tg .fishy{width:1.8em;height:1.25em;fill:currentColor}
+.tg .cj{animation:tg-hop 6s linear var(--d) infinite both}
+.tg .cf{transform-origin:26px 10px;animation:tg-flip 6s linear var(--d) infinite both}
+@keyframes tg-hop{0%,24%,100%{transform:translateY(0)}3%{transform:translateY(3px)}12%{transform:translateY(-10px);animation-timing-function:ease-in}21%{transform:translateY(3px)}}
+@keyframes tg-flip{0%,3%,21%,100%{transform:scaleY(1)}6%,12%,18%{transform:scaleY(.15)}9%,15%{transform:scaleY(1)}}
+.tg .sw{transform-origin:21px 44px;animation:tg-sway 6s ease-in-out var(--d) infinite both}
+.tg .l1,.tg .l2{transform-origin:21px 27px;animation:tg-leaf 6s ease-out var(--d) infinite both}
+.tg .l2{transform-origin:21px 24px;animation-delay:calc(var(--d) + .2s)}
+@keyframes tg-sway{0%,18%,60%,100%{transform:rotate(0)}28%{transform:rotate(7deg)}39%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
+@keyframes tg-leaf{0%,100%{transform:scale(1)}5%{transform:scale(.25)}18%{transform:scale(1.1)}23%{transform:scale(1)}}
+.tg .fb{animation:tg-swim 6s ease-in-out var(--d) infinite both}
+.tg .ft{transform-origin:15px 19px;animation:tg-tail 6s ease-in-out var(--d) infinite both}
+.tg .b1{opacity:0;animation:tg-bub 6s ease-out var(--d) infinite both}
+.tg .b2{animation-delay:calc(var(--d) + .3s)}
+@keyframes tg-swim{0%,45%,100%{transform:translate(0,0)}12%{transform:translate(3px,-2px)}24%{transform:translate(0,1px)}34%{transform:translate(2px,-1px)}}
+@keyframes tg-tail{0%,12%,24%,36%,45%,100%{transform:scaleX(1)}6%,18%,30%,41%{transform:scaleX(.5)}}
+@keyframes tg-bub{0%,10%,45%,100%{opacity:0;transform:translateY(0)}15%{opacity:1}35%{opacity:.6;transform:translateY(-9px)}}
+
+.tg-fish.tg--paper { background: rgba(18, 39, 21, 0.08); color: #526657; }
+.tg-fish.tg--felt { background: rgba(10, 30, 15, 0.5); color: #dbe6de; }
+.tg-rookie.tg--felt { background: rgba(10, 30, 15, 0.5); }
+.tg .name { min-width: 0; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tg *, .glow rect { animation: none !important; }
+}

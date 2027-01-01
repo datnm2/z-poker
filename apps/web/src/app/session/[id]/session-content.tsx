@@ -13,11 +13,13 @@ import type { Session, Player, SessionHighlights } from "@/types/database";
 import { HighlightsStory } from "@/components/highlights-story";
 import { ShareButton } from "@/components/share-button";
 import { DealerBadge, StatusBadge } from "@/components/ui/badges";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { DealerBar } from "./_components/dealer-bar";
 import { HighlightsBanner } from "./_components/highlights-banner";
-import { AddPlayerSheet, McSheet } from "./_components/picker-sheets";
+import { ConfirmLeaveSheet, ManagePlayersSheet, type ManageTab } from "./_components/manage-sheets";
+import { McSheet } from "./_components/picker-sheets";
 import { PlayerSheet } from "./_components/player-sheet";
 import { PotMeter } from "./_components/pot-meter";
 import { ResultsTable } from "./_components/results-table";
@@ -40,7 +42,10 @@ function SessionContent() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<{ message: string; status?: number } | null>(null);
   const [selectedSpId, setSelectedSpId] = useState<string | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
+  const [manageTab, setManageTab] = useState<ManageTab | null>(null);
+  // Seat waiting for the "leave the table?" confirm, and the tab to go back to.
+  const [leaving, setLeaving] = useState<{ spId: string; back: ManageTab | null } | null>(null);
+  const [joining, setJoining] = useState(false);
   const [domainPlayers, setDomainPlayers] = useState<Player[] | null>(null);
   const [locking, setLocking] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -166,7 +171,8 @@ function SessionContent() {
         }
         prevLockedRef.current = true;
         setSelectedSpId(null);
-        setAddOpen(false);
+        setManageTab(null);
+        setLeaving(null);
         setMcOpen(false);
         setSession((prev) =>
           prev ? { ...prev, isLocked: true, lockedAt: new Date().toISOString() } : prev,
@@ -206,7 +212,8 @@ function SessionContent() {
   });
 
   const joinSession = async () => {
-    if (!session || !me) return;
+    if (!session || !me || joining) return;
+    setJoining(true);
     setActionError(null);
     try {
       await api.post(`/sessions/${session.id}/players`, { self: true });
@@ -216,7 +223,8 @@ function SessionContent() {
     // The joiner's own SSE connection may have been opened after the server
     // published session.player_joined, so they'd miss their own join event.
     // Other tabs get the SSE patch; this tab needs a refetch to see itself.
-    fetchSession();
+    await fetchSession();
+    setJoining(false);
   };
 
   const setSeatChips = (spId: string, chipsEnd: number | null) =>
@@ -297,30 +305,33 @@ function SessionContent() {
   const isValid = players.length >= 2 && allChipsEntered && actualTotal === expectedTotal;
 
   const otherCount = players.filter((p) => p.playerId !== session.createdBy).length;
-  const canManagePlayers = isCreator && !locked && otherCount >= 3;
+  const seatsNeeded = Math.max(0, 3 - otherCount);
+  const canManagePlayers = isCreator && !locked && seatsNeeded === 0;
 
   // Sorted by chipsEnd desc for results, by Elo desc for open sessions
   const seatedPlayers = locked
     ? [...players].sort((a, b) => (b.chipsEnd ?? 0) - (a.chipsEnd ?? 0))
     : [...players].sort((a, b) => b.player.elo - a.player.elo);
 
+  const leavingRow = players.find((p) => p.id === leaving?.spId) ?? null;
   const selectedRow = players.find((p) => p.id === selectedSpId) ?? null;
   const nextPending =
     seatedPlayers.find((p) => p.chipsEnd == null && p.id !== selectedSpId) ?? null;
 
-  const openAddPicker = async () => {
-    setAddOpen(true);
+  const openManage = async (tab: ManageTab) => {
+    setManageTab(tab);
     setActionError(null);
+    if (tab !== "add") return;
     try {
       setDomainPlayers(await api.get<Player[]>("/players"));
     } catch (e) {
-      setAddOpen(false);
+      setManageTab("seated");
       setActionError(e instanceof Error ? e.message : String(e));
     }
   };
 
   const addOtherPlayer = async (playerId: string) => {
-    setAddOpen(false);
+    setActionError(null);
     try {
       await api.post(`/sessions/${session.id}/players`, { playerId });
       await fetchSession();
@@ -331,8 +342,17 @@ function SessionContent() {
 
   const removePlayer = async (spId: string) => {
     await api.delete(`/sessions/${session.id}/players/${spId}`);
-    setSelectedSpId(null);
+    setPlayers((prev) => prev.filter((p) => p.id !== spId));
+    setManageTab(leaving?.back ?? null);
+    setLeaving(null);
     await fetchSession();
+  };
+
+  const askLeave = (spId: string) => {
+    setActionError(null);
+    setLeaving({ spId, back: manageTab });
+    setManageTab(null);
+    setSelectedSpId(null);
   };
 
   const showLockError = (message: string) => {
@@ -395,10 +415,33 @@ function SessionContent() {
         actions={shareData && <ShareButton data={shareData} />}
       />
 
-      <Card className="flex items-center gap-2 px-5 py-3">
-        <DealerBadge />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">{dealerName}</span>
-        <StatusBadge ended={locked} />
+      <Card className="px-5 py-3">
+        <div className="flex items-center gap-2">
+          <DealerBadge />
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{dealerName}</span>
+          <StatusBadge ended={locked} />
+        </div>
+        {isCreator && !locked && (
+          <div className="mt-3 flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold">{t(myRow ? "session.dealerSeated" : "session.dealerOnly")}</p>
+              <p className="text-xs text-muted">{t(myRow ? "session.dealerSeatedHint" : "session.dealerOnlyHint")}</p>
+            </div>
+            {myRow ? (
+              <button
+                type="button"
+                onClick={() => askLeave(myRow.id)}
+                className="min-h-11 flex-shrink-0 rounded-full bg-danger-surface px-4 text-sm font-bold text-danger transition active:scale-[0.97]"
+              >
+                {t("session.leave")}
+              </button>
+            ) : (
+              <Button onClick={joinSession} disabled={joining} className="flex-shrink-0">
+                {t("session.sitDown")}
+              </Button>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* Above the table, so it is visible however many seats there are. */}
@@ -445,23 +488,29 @@ function SessionContent() {
         </p>
       )}
 
+      {isCreator && !locked && (
+        <Button variant="secondary" onClick={() => openManage("seated")} className="w-full">
+          {t("session.manage.title")}
+        </Button>
+      )}
+
       {!locked && (
         <SessionTable
           players={seatedPlayers}
           myId={me?.id}
           dealerId={session.createdBy}
           onSelect={setSelectedSpId}
-          onAddPlayer={canManagePlayers ? openAddPicker : undefined}
+          onAddPlayer={canManagePlayers ? () => openManage("add") : undefined}
         >
           <DealerBar
-            canJoin={canJoin}
+            canJoin={canJoin && !isCreator}
             isCreator={isCreator}
             needsMyChips={!isCreator && !!myRow && myRow.chipsEnd == null}
             showWaiting={!isCreator && !!myRow && myRow.chipsEnd != null}
             canLock={isCreator && players.length >= 2}
             lockReady={isValid}
             locking={locking}
-            seatsNeeded={!canManagePlayers && otherCount > 0 ? 3 - otherCount : 0}
+            seatsNeeded={otherCount > 0 ? seatsNeeded : 0}
             error={actionError}
             mcLabel={mcLabel}
             onJoin={joinSession}
@@ -482,7 +531,12 @@ function SessionContent() {
         canEdit={isCreator || selectedRow?.playerId === me?.id}
         isCreator={isCreator}
         remaining={expectedTotal - actualTotal + (selectedRow?.chipsEnd ?? 0)}
-        canRemove={canManagePlayers && selectedRow?.playerId !== session.createdBy}
+        onRemove={
+          selectedRow && !locked && isCreator && (canManagePlayers || selectedRow.playerId === me?.id)
+            ? () => askLeave(selectedRow.id)
+            : undefined
+        }
+        removeLabel={t(selectedRow?.playerId === me?.id ? "session.leave" : "session.manage.remove")}
         next={nextPending}
         onNext={setSelectedSpId}
         onConfirm={async (chips) => {
@@ -491,16 +545,30 @@ function SessionContent() {
           // Players are done after their own count; the dealer keeps going.
           if (!isCreator) setSelectedSpId(null);
         }}
-        onRemove={async () => {
-          if (selectedRow) await removePlayer(selectedRow.id);
-        }}
       />
 
-      <AddPlayerSheet
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
+      <ManagePlayersSheet
+        tab={manageTab}
+        onTab={openManage}
+        onClose={() => setManageTab(null)}
+        seated={seatedPlayers}
         candidates={domainPlayers?.filter((dp) => !players.some((p) => p.playerId === dp.id)) ?? null}
-        onPick={addOtherPlayer}
+        myId={me?.id}
+        seatsNeeded={seatsNeeded}
+        error={actionError}
+        onAdd={addOtherPlayer}
+        onKick={askLeave}
+        onLeave={() => myRow && askLeave(myRow.id)}
+      />
+
+      <ConfirmLeaveSheet
+        row={leavingRow}
+        isMe={leavingRow?.playerId === me?.id}
+        onClose={() => {
+          setManageTab(leaving?.back ?? null);
+          setLeaving(null);
+        }}
+        onConfirm={removePlayer}
       />
 
       <McSheet

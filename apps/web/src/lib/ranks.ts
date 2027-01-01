@@ -85,6 +85,25 @@ export function getEloTier(elo: number): EloTier {
   return ELO_TIERS.find((t) => elo >= t.minElo) ?? ELO_TIERS[ELO_TIERS.length - 1];
 }
 
+/** "1335–1424", open-ended for the top and bottom tiers. */
+export function tierRange({ minElo, maxElo }: EloTier): string {
+  if (minElo === -Infinity) return `< ${maxElo}`;
+  if (maxElo === Infinity) return `${minElo}+`;
+  return `${minElo}–${maxElo - 1}`;
+}
+
+/** What is left to the next star or tier, or null at the very top. */
+export function nextStep(elo: number): { amount: number; stars: number | null; fillPct: number } | null {
+  const tier = getEloTier(elo);
+  const div = getDivisionInfo(elo);
+  if (div.eloToNext === null) return null;
+  return {
+    amount: div.eloToNext,
+    stars: div.isRankUp ? null : div.stars + 1,
+    fillPct: tier.hasDivisions ? (div.stars - 1 + div.progressPct / 100) * (100 / 3) : div.progressPct,
+  };
+}
+
 export interface DivisionInfo {
   stars: number; // 1, 2, 3 — or 0 for ranks without divisions
   progressPct: number; // 0–100 within current division (or within rank for no-div ranks)
@@ -130,45 +149,6 @@ export function getDivisionInfo(elo: number): DivisionInfo {
     nextTierKey: isRankUp ? (nextTier?.key ?? null) : null,
     isRankUp,
   };
-}
-
-export interface StreakStyle {
-  label: string; // series of W or L characters
-  classes: string;
-  isHot: boolean;
-}
-
-export function getStreakStyle(streak: number): StreakStyle | null {
-  const cap = 5;
-  if (streak >= 3) {
-    return {
-      label: "W".repeat(Math.min(streak, cap)),
-      classes: "border-gold/50 bg-gold/15 text-gold tracking-[0.2em]",
-      isHot: true,
-    };
-  }
-  if (streak === 2) {
-    return {
-      label: "WW",
-      classes: "border-success/40 bg-success-surface text-success tracking-[0.2em]",
-      isHot: true,
-    };
-  }
-  if (streak <= -3) {
-    return {
-      label: "L".repeat(Math.min(Math.abs(streak), cap)),
-      classes: "border-danger/50 bg-danger-surface text-danger tracking-[0.2em]",
-      isHot: false,
-    };
-  }
-  if (streak === -2) {
-    return {
-      label: "LL",
-      classes: "border-danger/30 bg-danger-surface text-danger tracking-[0.2em]",
-      isHot: false,
-    };
-  }
-  return null;
 }
 
 export interface SessionTitle {

@@ -7,6 +7,7 @@ import { useI18n } from "@/providers/i18n-provider";
 import { Loading } from "@/components/loading";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader, StickyHeader } from "@/components/ui/page-header";
+import { Icon } from "@/components/ui/icon";
 import { ApiError } from "@/lib/api";
 import type { SeasonListItemDto } from "@/types/database";
 
@@ -58,8 +59,13 @@ export default function SeasonsListPage() {
             >
               <div className="min-w-0">
                 <p className="text-base font-bold text-foreground">{s.seasonKey}</p>
+                {s.champion && (
+                  <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+                    <Icon name="cup" size={14} className="flex-shrink-0 text-accent" />
+                    <span className="truncate">{s.champion.playerName}</span>
+                  </p>
+                )}
                 <p className="mt-0.5 truncate text-xs text-muted">
-                  {s.champion ? `🏆 ${s.champion.playerName} · ` : ""}
                   {t("seasons.list.games").replace("{n}", String(s.totalGames))} ·{" "}
                   {t("seasons.list.players").replace("{n}", String(s.playerCount))}
                 </p>

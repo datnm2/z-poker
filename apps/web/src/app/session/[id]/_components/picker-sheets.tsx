@@ -1,50 +1,8 @@
 "use client";
 
 import { useI18n } from "@/providers/i18n-provider";
-import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import type { Player } from "@/types/database";
 import type { Persona } from "./types";
-
-export function AddPlayerSheet({
-  open,
-  onClose,
-  candidates,
-  onPick,
-}: {
-  open: boolean;
-  onClose: () => void;
-  /** null while the domain player list is loading. */
-  candidates: Player[] | null;
-  onPick: (playerId: string) => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <BottomSheet open={open} onClose={onClose} title={t("session.manage.addPlayer")}>
-      {candidates === null ? (
-        <p className="py-8 text-center text-sm text-muted">{t("sessions.history.loading")}</p>
-      ) : candidates.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted">{t("session.manage.none")}</p>
-      ) : (
-        <ul className="space-y-2">
-          {candidates.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => onPick(c.id)}
-                className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl bg-card px-4 py-2 text-left transition active:scale-[0.98]"
-              >
-                <Avatar name={c.name} src={c.avatarUrl} size={36} />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
-                <span className="text-sm font-bold tabular-nums text-gold">{c.elo}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </BottomSheet>
-  );
-}
 
 const OPTION = "flex w-full items-start gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-left transition active:scale-[0.98]";
 

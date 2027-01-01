@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useI18n } from "@/providers/i18n-provider";
 import { StatusBadge } from "@/components/ui/badges";
 import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/stat-chips";
+import { Icon } from "@/components/ui/icon";
+import { TierBadge } from "@/components/tier-badge";
 import { getDivisionInfo, getEloTier } from "@/lib/ranks";
 
 export interface SessionRecord {
@@ -27,35 +30,31 @@ const PREVIEW = 5;
 type OutcomeKey = "profile.resultWin" | "profile.resultLose" | "profile.resultBroke" | "profile.resultBreakeven";
 
 // Outcome badge — derived from chipsEnd vs buyIn
-function outcomeOf(s: SessionRecord): { icon: string; labelKey: OutcomeKey; color: string } | null {
+function outcomeOf(s: SessionRecord): { labelKey: OutcomeKey; tone: "good" | "bad" | "neutral" } | null {
   if (s.chipsEnd == null) return null;
   const d = s.chipsEnd - s.session.buyIn;
-  if (s.chipsEnd === 0) return { icon: "💸", labelKey: "profile.resultBroke", color: "text-danger" };
-  if (d > 0) return { icon: "📈", labelKey: "profile.resultWin", color: "text-success" };
-  if (d === 0) return { icon: "⚖️", labelKey: "profile.resultBreakeven", color: "text-gold" };
-  return { icon: "📉", labelKey: "profile.resultLose", color: "text-orange-400" };
+  if (s.chipsEnd === 0) return { labelKey: "profile.resultBroke", tone: "bad" };
+  if (d > 0) return { labelKey: "profile.resultWin", tone: "good" };
+  if (d === 0) return { labelKey: "profile.resultBreakeven", tone: "neutral" };
+  return { labelKey: "profile.resultLose", tone: "bad" };
 }
 
-/** Tier change, or a star change within the same tier. */
+/** The new tag when a game moved the player to another tier or star. */
 function RankChange({ before, after }: { before: number; after: number }) {
   const { t } = useI18n();
-  const tier = getEloTier(after);
-  const pill = `rounded-full px-1.5 py-0.5 text-[10px] font-bold ${tier.bgClass} ${tier.colorClass} ${tier.key === "rank.godlike" ? "rank-godlike-glow" : ""}`;
-
-  if (getEloTier(before).key !== tier.key) {
-    return (
-      <span className={pill}>
-        {after > before ? "⬆" : "⬇"} {tier.icon} {t(tier.key)}
-      </span>
-    );
-  }
-  const from = getDivisionInfo(before).stars;
-  const to = getDivisionInfo(after).stars;
-  if (from === 0 || to === 0 || from === to) return null;
+  const sameTier = getEloTier(before).key === getEloTier(after).key;
+  if (sameTier && getDivisionInfo(before).stars === getDivisionInfo(after).stars) return null;
+  const up = after > before;
   return (
-    <span className={pill}>
-      {to > from ? "⬆" : "⬇"} {"★".repeat(to)}
-      <span className="opacity-25">{"★".repeat(3 - to)}</span>
+    <span className="flex items-center gap-1">
+      <span
+        role="img"
+        aria-label={t(up ? "session.rankedUp" : "session.rankedDown")}
+        className={up ? "text-success" : "rotate-180 text-danger"}
+      >
+        <Icon name="chevronsUp" size={14} />
+      </span>
+      <TierBadge elo={after} size="xs" />
     </span>
   );
 }
@@ -94,9 +93,7 @@ export function RecentSessions({ sessions }: { sessions: SessionRecord[] }) {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 empty:hidden">
                       {outcome && (
-                        <span className={`text-[10px] font-semibold ${outcome.color}`}>
-                          {outcome.icon} {t(outcome.labelKey)}
-                        </span>
+                        <Chip tone={outcome.tone}>{t(outcome.labelKey)}</Chip>
                       )}
                       {s.eloBefore != null && s.eloAfter != null && (
                         <RankChange before={s.eloBefore} after={s.eloAfter} />
@@ -105,7 +102,7 @@ export function RecentSessions({ sessions }: { sessions: SessionRecord[] }) {
                   </div>
                   {delta != null ? (
                     <span
-                      className={`flex-shrink-0 text-sm font-bold tabular-nums ${delta >= 0 ? "text-success" : "text-danger"}`}
+                      className={`flex-shrink-0 font-mono text-base font-bold tabular-nums ${delta >= 0 ? "text-success" : "text-danger"}`}
                     >
                       {delta >= 0 ? "+" : ""}
                       {delta}

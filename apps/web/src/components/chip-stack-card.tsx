@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
+import { MedalCard, NumberCard } from "@/components/ui/playing-card";
 import { ChipStackLeaderboard } from "@/components/chip-stack-leaderboard";
 import { useSseStream, type SseHandlers } from "@/hooks/use-sse-stream";
 
@@ -234,11 +235,11 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
 
   return (
     <div className="mt-6">
-      <h2 className="mb-3 text-lg font-bold">🪙 {t("stack.title")}</h2>
+      <h2 className="mb-3 text-lg font-bold">{t("stack.title")}</h2>
       <div className="rounded-2xl bg-card p-4">
         <div className="text-[11px] text-muted">{t("stack.totalLabel")}</div>
         <div className="flex items-baseline gap-2">
-          <span className={`text-3xl font-black tabular-nums ${tone(data.total.chips)}`}>
+          <span className={`font-mono text-3xl font-bold tabular-nums ${tone(data.total.chips)}`}>
             {fmt(totalChips)}
           </span>
           <span className="text-sm text-muted">{t("stack.chips")}</span>
@@ -265,23 +266,29 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setLbOpen(true)}
-                  className="group relative min-h-11 cursor-pointer overflow-hidden rounded-2xl border border-accent/50 bg-accent/15 px-3 py-2 text-left transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/20 hover:shadow-[0_6px_20px_rgba(var(--accent-glow),0.35)] focus-visible:outline-2 focus-visible:outline-accent active:translate-y-0 active:scale-[0.97]"
+                  className="group flex min-h-11 items-center gap-3 rounded-2xl bg-tile px-3 py-2 text-left transition active:scale-[0.97]"
                 >
-                  <div className="text-[10px] uppercase tracking-wider text-muted transition-colors group-hover:text-foreground">
-                    {k.label}
-                  </div>
-                  <div className={`text-lg font-bold tabular-nums ${k.cls}`}>
-                    {k.value} <span className="text-[10px] font-normal text-muted">{k.sub}</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-accent">
+                  {data.rank.byStack != null &&
+                    (data.rank.byStack <= 3 ? (
+                      <MedalCard place={data.rank.byStack} fontSize={15} />
+                    ) : (
+                      <NumberCard rank={data.rank.byStack} />
+                    ))}
+                  <span className="min-w-0">
+                  <span className="block text-[11px] text-muted">{k.label}</span>
+                  <span className="block font-mono text-base font-bold tabular-nums">
+                    {k.value} <span className="text-[11px] font-normal text-muted">{k.sub}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-xs font-bold text-accent">
                     {t("stackLb.view")}
-                    <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">›</span>
-                  </div>
+                    <span aria-hidden>›</span>
+                  </span>
+                  </span>
                 </button>
               ) : (
               <div key={k.key} className="rounded-2xl bg-tile px-3 py-2">
-                <div className="text-[10px] uppercase tracking-wider text-muted">{k.label}</div>
-                <div className={`text-lg font-bold tabular-nums ${k.cls}`}>{k.value}</div>
+                <div className="text-[11px] text-muted">{k.label}</div>
+                <div className={`text-base font-bold tabular-nums ${k.cls}`}>{k.value}</div>
                 {k.sub && <div className="text-[10px] text-muted tabular-nums">{k.sub}</div>}
               </div>
               ),
@@ -311,8 +318,8 @@ export function ChipStackCard({ playerId, initial }: { playerId: string; initial
               <StackChart points={points} />
             </div>
             <div className="mt-1 flex justify-between text-[10px] font-bold">
-              <span className="text-success">📈 {t("stack.peak")} {fmt(data.total.peak)}</span>
-              <span className="text-danger">📉 {t("stack.low")} {fmt(data.total.trough)}</span>
+              <span className="text-success">{t("stack.peak")} {fmt(data.total.peak)}</span>
+              <span className="text-danger">{t("stack.low")} {fmt(data.total.trough)}</span>
             </div>
           </>
         )}

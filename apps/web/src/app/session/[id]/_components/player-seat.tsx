@@ -3,16 +3,9 @@
 import { useI18n } from "@/providers/i18n-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { ChipBadge } from "@/components/ui/badges";
-import { getEloTier } from "@/lib/ranks";
-import type { TranslationKey } from "@/i18n/translations";
+import { JackpotChip } from "@/components/ui/stat-chips";
+import { TierBadge } from "@/components/tier-badge";
 import type { PlayerRow } from "./types";
-
-// Only the top three titles earn a hashtag, each with its own gradient.
-const TITLE_TAGS: Partial<Record<TranslationKey, { key: TranslationKey; gradient: string }>> = {
-  "rank.godlike": { key: "session.seat.tag.godlike", gradient: "title-tag--godlike" },
-  "rank.predator": { key: "session.seat.tag.predator", gradient: "title-tag--predator" },
-  "rank.veteran": { key: "session.seat.tag.veteran", gradient: "title-tag--veteran" },
-};
 
 interface Props {
   row: PlayerRow;
@@ -26,8 +19,7 @@ export function PlayerSeat({ row, isMe, isDealer, onSelect }: Props) {
   const { t } = useI18n();
   const { player, chipsEnd } = row;
   const entered = chipsEnd != null;
-  const ring = isMe ? "ring-white" : "ring-blue-500";
-  const tag = TITLE_TAGS[getEloTier(player.elo).key];
+  const ring = isMe ? "ring-white" : "ring-white/50";
 
   return (
     <button
@@ -39,18 +31,18 @@ export function PlayerSeat({ row, isMe, isDealer, onSelect }: Props) {
       <span className="relative">
         <Avatar name={player.name} src={player.avatarUrl} size={56} className={`ring-2 ${ring}`} />
         {isDealer && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src="/figma/dealer.png"
-            alt={t("session.dealer")}
-            width={20}
-            height={20}
-            className="absolute -right-1.5 -top-1 h-5 w-5 rounded-full"
-          />
+          <span
+            role="img"
+            aria-label={t("session.dealer")}
+            title={t("session.dealer")}
+            className="absolute -right-2 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white font-display text-xs font-extrabold text-[#122715] ring-2 ring-[#122715]"
+          >
+            D
+          </span>
         )}
         {player.jackpot > 0 && (
-          <span className="absolute -left-3 -top-1 rounded-full bg-amber-300 px-1 text-[10px] font-black leading-4 tabular-nums text-amber-950 shadow">
-            💰{player.jackpot}
+          <span className="absolute -left-5 -top-2">
+            <JackpotChip amount={player.jackpot} />
           </span>
         )}
       </span>
@@ -59,10 +51,7 @@ export function PlayerSeat({ row, isMe, isDealer, onSelect }: Props) {
         {entered && <span aria-hidden className="text-green-300">✓</span>}
       </ChipBadge>
       <span className="w-full truncate text-center text-xs leading-4">{player.name}</span>
-      {/* Kept when empty so seats in a row stay level. */}
-      <span className="flex h-4 w-full justify-center text-xs font-bold leading-4">
-        {tag && <span className={`title-tag ${tag.gradient} max-w-full truncate`}>{t(tag.key)}</span>}
-      </span>
+      <TierBadge elo={player.elo} size="xs" showStars={false} surface="felt" />
     </button>
   );
 }

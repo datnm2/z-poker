@@ -1,17 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import { Loading } from "@/components/loading";
 import { ErrorState } from "@/components/error-state";
-import { TopThreePodium } from "@/components/top-three-podium";
-import { Avatar } from "@/components/ui/avatar";
+import { CardPodium } from "@/components/card-podium";
+import { LeaderboardRow } from "@/components/leaderboard-row";
 import { PageHeader, StickyHeader } from "@/components/ui/page-header";
 import { SeasonRecapStory } from "@/components/season-recap-story";
-import { getEloTier } from "@/lib/ranks";
 import { ApiError } from "@/lib/api";
 import type { SeasonRecapDto, SeasonStandingsDto } from "@/types/database";
 import type { Locale } from "@/i18n/translations";
@@ -114,6 +112,10 @@ export default function SeasonDetailPage() {
     name: r.playerName,
     elo: r.finalElo,
     avatarUrl: r.avatarUrl,
+    stats: [
+      { label: "Elo", value: r.finalElo },
+      { label: t("leaderboard.cardGames"), value: r.gamesPlayed },
+    ],
   }));
   const rest = rows.length >= 3 ? rows.slice(3) : rows;
 
@@ -161,40 +163,28 @@ export default function SeasonDetailPage() {
       ) : (
         <>
           {podiumPlayers.length === 3 && (
-            <TopThreePodium players={podiumPlayers} currentPlayerId={player?.id} />
+            <CardPodium entries={podiumPlayers} currentPlayerId={player?.id} />
           )}
 
-          <div className="mt-6 space-y-2">
-            {rest.map((r) => {
-              const tier = getEloTier(r.finalElo);
-              const isMe = player?.id === r.playerId;
-              return (
-                <Link
-                  key={r.playerId}
-                  href={`/player/${r.playerId}`}
-                  className={`animate-slide-in flex min-h-[60px] items-center gap-3 rounded-2xl bg-card p-3 transition-all duration-150 active:scale-[0.98] ${
-                    isMe ? "ring-2 ring-accent/70 ring-offset-2 ring-offset-background" : ""
-                  }`}
-                >
-                  <span className="w-6 flex-shrink-0 text-center text-sm font-bold tabular-nums text-muted">
-                    {r.finalRank}
+          <ol className="mt-4 space-y-2">
+            {rest.map((r, i) => (
+              <LeaderboardRow
+                key={r.playerId}
+                rank={r.finalRank}
+                index={i}
+                name={r.playerName}
+                avatarUrl={r.avatarUrl}
+                elo={r.finalElo}
+                isMe={player?.id === r.playerId}
+                href={`/player/${r.playerId}`}
+                extra={
+                  <span className="whitespace-nowrap text-xs text-muted">
+                    {r.gamesPlayed} {t("seasons.detail.gamesShort")}
                   </span>
-                  <Avatar name={r.playerName} src={r.avatarUrl} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">{r.playerName}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-                      <span>{tier.icon}</span>
-                      <span className="truncate">{t(tier.key)}</span>
-                      <span className="flex-shrink-0">· {r.gamesPlayed} {t("seasons.detail.gamesShort")}</span>
-                    </p>
-                  </div>
-                  <span className="flex-shrink-0 text-sm font-bold tabular-nums text-gold">
-                    {r.finalElo}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+                }
+              />
+            ))}
+          </ol>
         </>
       )}
     </div>

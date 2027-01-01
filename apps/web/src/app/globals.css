@@ -27,6 +27,10 @@
   --gold: #fce08f;
   --chip-surface: #814541;
   --suit-red: #ef4444;
+  --streak: #d3c4ff;
+  --streak-surface: rgba(167, 139, 250, 0.22);
+  --cold: #7dd3fc;
+  --cold-surface: rgba(56, 189, 248, 0.16);
   --nav-idle: rgba(241, 247, 242, 0.45);
   --medal-gold: #fcd34d;
   --medal-silver: #bae6fd;
@@ -57,6 +61,10 @@
   --gold: #a16207;
   --chip-surface: #814541;
   --suit-red: #dc2626;
+  --streak: #5b21b6;
+  --streak-surface: #ece5ff;
+  --cold: #0369a1;
+  --cold-surface: #e0f2fe;
   --nav-idle: #5d6f61;
   --medal-gold: #a16207;
   --medal-silver: #0369a1;
@@ -85,6 +93,10 @@
   --color-dealer-surface: var(--dealer-surface);
   --color-gold: var(--gold);
   --color-chip-surface: var(--chip-surface);
+  --color-streak: var(--streak);
+  --color-streak-surface: var(--streak-surface);
+  --color-cold: var(--cold);
+  --color-cold-surface: var(--cold-surface);
   --color-nav-idle: var(--nav-idle);
   /* Result cards below the podium: the same green in both themes. */
   --color-result-card: #28682d;
@@ -469,15 +481,6 @@ input[type="number"] {
   will-change: transform;
 }
 
-/* Challenger rank glow — purple neon aura */
-@keyframes godlike-glow {
-  0%, 100% { box-shadow: 0 0 8px -2px rgba(192, 132, 252, 0.6), 0 0 4px 0 rgba(168, 85, 247, 0.4); }
-  50%      { box-shadow: 0 0 14px -1px rgba(192, 132, 252, 0.8), 0 0 8px 1px rgba(168, 85, 247, 0.6); }
-}
-.rank-godlike-glow {
-  animation: godlike-glow 2.5s ease-in-out infinite;
-}
-
 /* Safe-area helpers — require viewport-fit=cover (set in layout.tsx viewport) */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -495,8 +498,7 @@ input[type="number"] {
   .animate-rank-border-breathe,
   .animate-rank-glint,
   .animate-podium-breathe,
-  .animate-podium-spin,
-  .rank-godlike-glow {
+  .animate-podium-spin {
     animation: none !important;
   }
   .podium-runner-dot::before { animation: none !important; opacity: 0; }
@@ -538,10 +540,8 @@ input[type="number"] {
 }
 
 /* Drifting gradient text. Elo shades (top three of a locked session) stay dark
-   enough to read on the matching metal card; seat hashtags stay light enough to
-   read on the felt. */
-.elo-metal,
-.title-tag {
+   enough to read on the matching metal card. */
+.elo-metal {
   background-image: linear-gradient(90deg, var(--m1), var(--m2), var(--m3), var(--m2), var(--m1));
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -554,18 +554,11 @@ input[type="number"] {
 .elo-metal--bronze { --m1: #4a1c05; --m2: #8f3d0f; --m3: #c9621f; }
 /* The winner's final chips. */
 .elo-metal--purple { --m1: #3b0764; --m2: #7e22ce; --m3: #c026d3; }
-/* A shadow keeps the light letters crisp on green; text-shadow would show
-   through the clipped fill. */
-.title-tag { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6)); }
-.title-tag--godlike  { --m1: #f3e0ff; --m2: #e29bff; --m3: #a9d4ff; }
-.title-tag--predator { --m1: #ffe3e3; --m2: #ff9a9a; --m3: #ffc48a; }
-.title-tag--veteran  { --m1: #fff9d6; --m2: #ffe45c; --m3: #ffb938; }
 @keyframes elo-metal {
   from { background-position: 200% 0; }
   to   { background-position: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .elo-metal,
-  .title-tag { animation: none; }
+  .elo-metal { animation: none; }
 }

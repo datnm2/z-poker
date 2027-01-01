@@ -25,10 +25,9 @@ export function PotMeter({ actual, expected, entered, seats, allEntered, valid }
     <div className="rounded-2xl bg-card px-5 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted">
-          <span aria-hidden>💰 </span>
           {t("session.chipsEntered")}
         </span>
-        <span className={`text-lg font-bold tabular-nums ${tone}`}>
+        <span className={`font-mono text-base font-bold tabular-nums ${tone}`}>
           {actual.toLocaleString()} / {expected.toLocaleString()}
         </span>
       </div>
@@ -55,7 +54,7 @@ export function PotMeter({ actual, expected, entered, seats, allEntered, valid }
           </span>
         )}
         <span className={`flex-shrink-0 ${entered === seats && seats > 0 ? "font-bold text-success" : ""}`}>
-          👥 {entered}/{seats}
+          {t("session.seatsEntered").replace("{n}", String(entered)).replace("{total}", String(seats))}
         </span>
       </div>
     </div>

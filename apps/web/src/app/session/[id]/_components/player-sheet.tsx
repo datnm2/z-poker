@@ -7,7 +7,8 @@ import { useI18n } from "@/providers/i18n-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { getDivisionInfo, getEloTier } from "@/lib/ranks";
+import { JackpotChip } from "@/components/ui/stat-chips";
+import { TierBadge } from "@/components/tier-badge";
 import { HISTORY_LIMIT, winPercent, winRecord, type ChipResult } from "@/lib/stats";
 import { ResultDetails } from "./result-details";
 import type { PlayerRow } from "./types";
@@ -24,11 +25,12 @@ interface BodyProps {
   isCreator: boolean;
   /** Chips not yet accounted for by the other seats. */
   remaining: number;
-  canRemove: boolean;
+  /** Opens the confirm step; unset when this seat cannot be taken away. */
+  onRemove?: () => void;
+  removeLabel: string;
   /** Next seat still waiting for chips, for fast dealer entry. */
   next: PlayerRow | null;
   onConfirm: (chips: number) => Promise<void>;
-  onRemove: () => Promise<void>;
   onNext: (sessionPlayerId: string) => void;
 }
 
@@ -93,18 +95,16 @@ function SheetBody(p: BodyProps) {
     if (await run(() => p.onConfirm(chips))) setEditing(false);
   };
 
-  const tier = getEloTier(row.eloAfter ?? row.player.elo);
-  const stars = getDivisionInfo(row.eloAfter ?? row.player.elo).stars;
   const delta = saved != null ? saved - buyIn : null;
 
   return (
     <div>
       <div className="flex flex-col items-center">
-        <Avatar name={row.player.name} src={row.player.avatarUrl} size={72} className="ring-2 ring-blue-500" />
-        <span className={`mt-2 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${tier.bgClass} ${tier.colorClass}`}>
-          {tier.icon} {t(tier.key)}
-          {stars > 0 && <span aria-label={`${stars}/3`}>{"★".repeat(stars) + "☆".repeat(3 - stars)}</span>}
-        </span>
+        <Avatar name={row.player.name} src={row.player.avatarUrl} size={72} className="mt-1 ring-2 ring-accent" />
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <TierBadge elo={row.eloAfter ?? row.player.elo} size="lg" />
+          <JackpotChip amount={row.player.jackpot} size="lg" />
+        </div>
         <dl className="mt-3 grid w-full grid-cols-2 gap-2 text-center">
           <div className="rounded-2xl bg-card px-2 py-2">
             <dt className="text-xs text-muted">{t("session.elo")}</dt>
@@ -119,11 +119,6 @@ function SheetBody(p: BodyProps) {
             <dd className="text-base font-bold tabular-nums" aria-live="polite">{winRate}</dd>
           </div>
         </dl>
-        {row.player.jackpot > 0 && (
-          <p className="mt-2 text-xs font-bold tabular-nums text-gold">
-            💰 {t("session.jackpotTotal")}: {row.player.jackpot}
-          </p>
-        )}
       </div>
 
       {showInput ? (
@@ -198,16 +193,14 @@ function SheetBody(p: BodyProps) {
         >
           {t("session.sheet.profile")}
         </Link>
-        {p.canRemove && (
+        {p.onRemove && (
           <button
             type="button"
             disabled={busy}
-            onClick={() => {
-              if (window.confirm(t("session.manage.removeConfirm"))) void run(p.onRemove);
-            }}
+            onClick={p.onRemove}
             className="min-h-12 flex-1 rounded-full bg-danger-surface px-4 text-sm font-bold text-danger transition active:scale-[0.97] disabled:opacity-50"
           >
-            {t("session.manage.remove")}
+            {p.removeLabel}
           </button>
         )}
       </div>

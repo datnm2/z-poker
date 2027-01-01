@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -276,7 +277,7 @@ export default function SessionsPage() {
                 tabIndex={-1}
                 className="mt-2 flex items-center gap-2 rounded-xl bg-tile px-2.5 py-1.5"
               >
-                <span aria-hidden>🏆</span>
+                <Icon name="cup" size={13} className="text-accent" />
                 <span className="sr-only">{t("sessions.history.topWinner")}</span>
                 <Avatar name={s.winner.name} src={s.winner.avatarUrl} size={24} />
                 <span className="truncate text-sm font-medium">{s.winner.name}</span>
