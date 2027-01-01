@@ -73,6 +73,15 @@ function buildStandingsHtml(recap: SeasonRecapDto): string {
 
   const { records } = recap;
   const highlights: string[] = [];
+  if (recap.totalChipsMoved > 0) {
+    highlights.push(`<li>Tổng chip đã đổi chủ: <strong>${recap.totalChipsMoved.toLocaleString("vi-VN")}</strong></li>`);
+  }
+  if (recap.topEarners[0]) {
+    const e = recap.topEarners[0];
+    highlights.push(
+      `<li>Đại gia của mùa: <strong>${escapeHtml(e.playerName)}</strong> +${e.net.toLocaleString("vi-VN")} chip</li>`,
+    );
+  }
   if (records.chipRatio) {
     highlights.push(
       `<li>Chip ratio lớn nhất: <strong>${escapeHtml(records.chipRatio.playerName)}</strong> — ×${records.chipRatio.ratio.toFixed(2)}</li>`,

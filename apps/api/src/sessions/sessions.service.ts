@@ -60,6 +60,7 @@ export interface SessionPlayerDto {
     name: string;
     elo: number;
     avatarUrl: string | null;
+    email: string;
     jackpot: number;
   };
 }
@@ -455,6 +456,7 @@ export class SessionsService {
         'p.name AS "pName"',
         'p.elo AS "pElo"',
         'p.avatar_url AS "pAvatarUrl"',
+        'p.email AS "pEmail"',
         'p.jackpot AS "pJackpot"',
       ])
       .where("sp.session_id = :sessionId", { sessionId })
@@ -474,6 +476,7 @@ export class SessionsService {
         pName: string;
         pElo: number;
         pAvatarUrl: string | null;
+        pEmail: string;
         pJackpot: number;
       }>();
 
@@ -494,6 +497,7 @@ export class SessionsService {
           name: r.pName,
           elo: Number(r.pElo),
           avatarUrl: r.pAvatarUrl,
+          email: r.pEmail,
           jackpot: Number(r.pJackpot),
         },
       })),
@@ -575,6 +579,7 @@ export class SessionsService {
         name: target.name,
         elo: target.elo,
         avatarUrl: target.avatarUrl,
+        email: target.email,
         jackpot: target.jackpot,
       },
     };

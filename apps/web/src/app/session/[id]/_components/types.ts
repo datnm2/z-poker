@@ -7,7 +7,7 @@ import type {
 } from "@/types/database";
 
 export interface PlayerRow extends SessionPlayer {
-  player: Pick<Player, "id" | "name" | "elo" | "avatarUrl" | "jackpot">;
+  player: Pick<Player, "id" | "name" | "elo" | "avatarUrl" | "email" | "jackpot">;
 }
 
 export interface SessionDetail {

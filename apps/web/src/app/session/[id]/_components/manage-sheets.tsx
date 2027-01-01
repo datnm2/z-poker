@@ -14,7 +14,7 @@ export type ManageTab = "seated" | "add";
 const PILL = "min-h-11 flex-shrink-0 rounded-full px-4 text-sm font-bold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40";
 const PILL_DANGER = `${PILL} bg-danger-surface text-danger`;
 
-function PersonRow({ player, tag, children }: { player: Pick<Player, "name" | "avatarUrl" | "elo">; tag?: string; children: ReactNode }) {
+function PersonRow({ player, tag, children }: { player: Pick<Player, "name" | "email" | "avatarUrl" | "elo">; tag?: string; children: ReactNode }) {
   return (
     <li className="flex min-h-[64px] items-center gap-3 rounded-2xl bg-card px-4 py-2">
       <Avatar name={player.name} src={player.avatarUrl} size={40} />
@@ -25,6 +25,7 @@ function PersonRow({ player, tag, children }: { player: Pick<Player, "name" | "a
             <span className="flex-shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-contrast">{tag}</span>
           )}
         </span>
+        <span className="block truncate text-xs text-muted">{player.email}</span>
         <span className="mt-1 flex">
           <TierBadge elo={player.elo} />
         </span>
@@ -207,6 +208,7 @@ function ConfirmBody({
           <Avatar name={row.player.name} src={row.player.avatarUrl} size={56} />
           <div className="min-w-0">
             <p className="truncate text-base font-bold">{row.player.name}</p>
+            <p className="truncate text-xs text-muted">{row.player.email}</p>
             <TierBadge elo={row.player.elo} className="mt-1" />
           </div>
         </div>

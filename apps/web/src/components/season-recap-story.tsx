@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/providers/i18n-provider";
 import { PoweredByBadge } from "@/components/powered-by-badge";
-import type { RecapSlide, SeasonRecapDto } from "@/types/database";
+import { translations, type TranslationKey } from "@/i18n/translations";
+import type { LocalizedText, RecapSlide, RecapSlideRow, SeasonRecapDto } from "@/types/database";
 
 interface Props {
   recap: SeasonRecapDto;
@@ -22,6 +23,28 @@ const PALETTES = [
 ];
 
 const MEDAL = ["🥇", "🥈", "🥉"];
+const MIN_GAMES_FOR_AVG = 5;
+
+function tr(key: TranslationKey, vars: Record<string, string | number> = {}): LocalizedText {
+  const fill = (str: string) =>
+    Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)), str);
+  return { vi: fill(String(translations.vi[key])), en: fill(String(translations.en[key])) };
+}
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const signed = (n: number) => `${n > 0 ? "+" : ""}${fmt(n)}`;
+
+function toRows<T extends { playerName: string; avatarUrl: string | null }>(
+  list: T[],
+  value: (item: T) => string,
+): RecapSlideRow[] {
+  return list.map((item, i) => ({
+    name: item.playerName,
+    avatarUrl: item.avatarUrl,
+    rank: i + 1,
+    value: value(item),
+  }));
+}
 
 // Maps a SeasonRecapDto into the ordered slide deck. Pure — no i18n provider
 // needed here since slide copy is bilingual {vi, en} resolved at render time.
@@ -41,10 +64,17 @@ export function buildRecapSlides(recap: SeasonRecapDto): RecapSlide[] {
     key: "intro",
     emoji: "🏁",
     title: { vi: `Mùa ${recap.seasonKey}`, en: `Season ${recap.seasonKey}` },
-    body: {
-      vi: `${recap.totalGames} ván đã khoá trong mùa này. Cùng điểm lại những cái tên nổi bật nhé.`,
-      en: `${recap.totalGames} sessions locked this season. Let's relive the highlights.`,
-    },
+    body:
+      recap.totalChipsMoved != null && recap.totalPlayers != null
+        ? tr("season.recap.intro.bodyChips", {
+            games: recap.totalGames,
+            players: recap.totalPlayers,
+            chips: fmt(recap.totalChipsMoved),
+          })
+        : {
+            vi: `${recap.totalGames} ván đã khoá trong mùa này. Cùng điểm lại những cái tên nổi bật nhé.`,
+            en: `${recap.totalGames} sessions locked this season. Let's relive the highlights.`,
+          },
   });
 
   if (recap.hardest.length) {
@@ -83,6 +113,36 @@ export function buildRecapSlides(recap: SeasonRecapDto): RecapSlide[] {
     });
   }
 
+  if (recap.topEarners?.length) {
+    push({
+      key: "earners",
+      emoji: "🤑",
+      title: tr("season.recap.earners.title"),
+      body: tr("season.recap.earners.body"),
+      rows: toRows(recap.topEarners, (e) => signed(e.net)),
+    });
+  }
+
+  if (recap.topAvgBuyins?.length) {
+    push({
+      key: "avgBuyins",
+      emoji: "🗡️",
+      title: tr("season.recap.avgBuyins.title"),
+      body: tr("season.recap.avgBuyins.body", { n: MIN_GAMES_FOR_AVG }),
+      rows: toRows(recap.topAvgBuyins, (a) => `+${Math.round(a.avgBuyins * 100)}% · ${a.games}`),
+    });
+  }
+
+  if (recap.eloClimbers?.length) {
+    push({
+      key: "eloClimbers",
+      emoji: "🧗",
+      title: tr("season.recap.eloClimbers.title"),
+      body: tr("season.recap.eloClimbers.body"),
+      rows: toRows(recap.eloClimbers, (c) => signed(c.gain)),
+    });
+  }
+
   if (records.chipRatio) {
     const r = records.chipRatio;
     push({
@@ -93,6 +153,16 @@ export function buildRecapSlides(recap: SeasonRecapDto): RecapSlide[] {
         vi: `${r.playerName} ôm về ${r.ratio.toFixed(1)}× tiền cược trong một ván.`,
         en: `${r.playerName} walked away with ${r.ratio.toFixed(1)}× the buy-in in a single session.`,
       },
+    });
+  }
+
+  if (records.biggestWin) {
+    const r = records.biggestWin;
+    push({
+      key: "biggestWin",
+      emoji: "💸",
+      title: tr("season.recap.biggestWin.title"),
+      body: tr("season.recap.biggestWin.body", { name: r.playerName, n: fmt(r.net) }),
     });
   }
 
@@ -148,6 +218,26 @@ export function buildRecapSlides(recap: SeasonRecapDto): RecapSlide[] {
     });
   }
 
+  if (recap.bustKings?.length) {
+    push({
+      key: "busts",
+      emoji: "🧨",
+      title: tr("season.recap.busts.title"),
+      body: tr("season.recap.busts.body"),
+      rows: toRows(recap.bustKings, (b) => `${b.busts}/${b.games}`),
+    });
+  }
+
+  if (recap.jackpots?.length) {
+    push({
+      key: "jackpots",
+      emoji: "🎰",
+      title: tr("season.recap.jackpots.title"),
+      body: tr("season.recap.jackpots.body"),
+      rows: toRows(recap.jackpots, (j) => `+${j.total} · ×${j.count}`),
+    });
+  }
+
   // Retrospective outro: this season has ended and is being looked back on.
   // No "next season / reset to 1200" wording — that only fits the live reset moment.
   const champ = recap.hardest[0]?.playerName ?? recap.topWinrate[0]?.playerName;
@@ -189,6 +279,7 @@ export function SeasonRecapStory({ recap, onClose, durationMs = 7000, initialPer
   const total = items.length;
   const current = items[index];
   const palette = PALETTES[index % PALETTES.length];
+  const dense = (current?.rows?.length ?? 0) > 3;
   const title = current ? current.title[locale] ?? current.title.en : "";
   const body = current ? current.body[locale] ?? current.body.en : "";
   const personaName = activeRecap.prose?.personaName
@@ -376,7 +467,9 @@ export function SeasonRecapStory({ recap, onClose, durationMs = 7000, initialPer
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-5 px-6 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-white">
           <div
             key={`emoji-${index}`}
-            className="select-none text-[6rem] leading-none drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)] animate-pop-in sm:text-[8rem]"
+            className={`select-none leading-none drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)] animate-pop-in ${
+              dense ? "text-[3.5rem] sm:text-[5rem]" : "text-[6rem] sm:text-[8rem]"
+            }`}
           >
             {current.emoji}
           </div>
@@ -390,13 +483,13 @@ export function SeasonRecapStory({ recap, onClose, durationMs = 7000, initialPer
           {current.rows && current.rows.length > 0 && (
             <div
               key={`rows-${index}`}
-              className="flex w-full max-w-xs flex-col gap-2 animate-slide-in"
+              className={`flex w-full max-w-xs flex-col animate-slide-in ${dense ? "gap-1.5" : "gap-2"}`}
               style={{ animationDelay: "100ms", opacity: 0, animationFillMode: "forwards" }}
             >
               {current.rows.map((row, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-3 rounded-2xl bg-white/20 px-4 py-2.5 shadow-lg shadow-black/20 ring-1 ring-white/30 backdrop-blur-md"
+                  className={`flex items-center gap-3 rounded-2xl bg-white/20 px-4 shadow-lg ${dense ? "py-1.5" : "py-2.5"} shadow-black/20 ring-1 ring-white/30 backdrop-blur-md`}
                 >
                   <span className="w-6 flex-shrink-0 text-center text-lg">
                     {row.rank && row.rank <= 3 ? MEDAL[row.rank - 1] : row.rank}

@@ -12,7 +12,15 @@ function makeRecap(overrides: Partial<SeasonRecapDto> = {}): SeasonRecapDto {
     totalGames: 10,
     hardest: [{ playerId: "a", playerName: "Alice", avatarUrl: null, games: 8 }],
     topWinrate: [],
+    totalPlayers: 1,
+    totalChipsMoved: 0,
+    topEarners: [],
+    topAvgBuyins: [],
+    eloClimbers: [],
+    bustKings: [],
+    jackpots: [],
     records: {
+      biggestWin: null,
       chipRatio: null,
       biggestTable: null,
       biggestEloGain: null,
@@ -27,20 +35,23 @@ describe("SeasonRecapProseService", () => {
   it("returns prose with persona + model metadata on success", async () => {
     const ai = {
       generateJson: jest.fn().mockResolvedValue({
-        slides: {
-          intro: { vi: "mở màn", en: "intro" },
-          hardest: { vi: "cày", en: "grind" },
-          outro: { vi: "kết", en: "outro" },
+        data: {
+          slides: {
+            intro: { vi: "mở màn", en: "intro" },
+            hardest: { vi: "cày", en: "grind" },
+            outro: { vi: "kết", en: "outro" },
+          },
         },
+        model: "gemini-3.8-flash",
       }),
-      getDefaultModel: () => "gemini-3-flash-preview",
+      getDefaultModel: () => "gemini-4-hydrogen",
     } as unknown as AiService;
 
     const svc = new SeasonRecapProseService(ai, config);
     const result = await svc.generate(makeRecap(), "blv");
 
     expect(result).not.toBeNull();
-    expect(result!.model).toBe("gemini-3-flash-preview");
+    expect(result!.model).toBe("gemini-3.8-flash");
     expect(result!.personaId).toBe("blv");
     expect(result!.slides.intro.vi).toBe("mở màn");
     // schema only requested keys with data: intro, hardest, outro
@@ -50,7 +61,7 @@ describe("SeasonRecapProseService", () => {
   it("returns null (graceful fallback) when the AI call throws", async () => {
     const ai = {
       generateJson: jest.fn().mockRejectedValue(new Error("503 high demand")),
-      getDefaultModel: () => "gemini-3-flash-preview",
+      getDefaultModel: () => "gemini-4-hydrogen",
     } as unknown as AiService;
 
     const svc = new SeasonRecapProseService(ai, config);

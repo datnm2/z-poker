@@ -1,6 +1,8 @@
 import {
   computeRecap,
+  MIN_GAMES_FOR_AVG,
   MIN_GAMES_FOR_WINRATE,
+  TOP_N,
   type RecapRow,
 } from "./season.recap";
 
@@ -80,6 +82,44 @@ describe("computeRecap", () => {
     const { records } = computeRecap("2026-Q2", rows);
     expect(records.longestWinStreak).toMatchObject({ playerId: "a", length: 3 });
     expect(records.longestLossStreak).toMatchObject({ playerId: "b", length: 2 });
+  });
+
+  it("caps category lists at TOP_N", () => {
+    const rows = Array.from({ length: TOP_N + 2 }, (_, i) =>
+      row({ playerId: `p${i}`, sessionId: "s1", chipsEnd: 100 }),
+    );
+    expect(computeRecap("2026-Q2", rows).hardest).toHaveLength(TOP_N);
+  });
+
+  it("computes season chip, elo, bust and jackpot categories", () => {
+    const rows = [
+      row({ playerId: "a", sessionId: "s1", chipsEnd: 300, eloBefore: 1200, eloAfter: 1250 }),
+      row({ playerId: "b", sessionId: "s1", chipsEnd: 0, eloBefore: 1200, eloAfter: 1195 }),
+      row({ playerId: "c", sessionId: "s1", chipsEnd: 0, eloBefore: 1200, eloAfter: 1195 }),
+      row({ playerId: "a", sessionId: "s2", chipsEnd: 50, eloBefore: 1250, eloAfter: 1240 }),
+      row({ playerId: "b", sessionId: "s2", chipsEnd: 150, eloBefore: 1195, eloAfter: 1230, jackpotPaid: 12 }),
+    ];
+    const recap = computeRecap("2026-Q2", rows);
+    expect(recap.totalPlayers).toBe(3);
+    expect(recap.totalChipsMoved).toBe(250);
+    expect(recap.topEarners.map((e) => [e.playerId, e.net])).toEqual([["a", 150]]);
+    expect(recap.eloClimbers.map((e) => [e.playerId, e.gain])).toEqual([["a", 40], ["b", 30]]);
+    expect(recap.bustKings[0]).toMatchObject({ playerId: "c", busts: 1, games: 1 });
+    expect(recap.jackpots).toEqual([expect.objectContaining({ playerId: "b", total: 12, count: 1 })]);
+    expect(recap.records.biggestWin).toMatchObject({ playerId: "a", net: 200, sessionId: "s1" });
+  });
+
+  it("applies the min-games floor to avg buy-ins", () => {
+    const rows = [
+      ...Array.from({ length: MIN_GAMES_FOR_AVG }, (_, i) =>
+        row({ playerId: "a", sessionId: `a${i}`, chipsEnd: 150 }),
+      ),
+      row({ playerId: "b", sessionId: "b0", chipsEnd: 900 }),
+    ];
+    const { topAvgBuyins } = computeRecap("2026-Q2", rows);
+    expect(topAvgBuyins).toHaveLength(1);
+    expect(topAvgBuyins[0]).toMatchObject({ playerId: "a", games: MIN_GAMES_FOR_AVG });
+    expect(topAvgBuyins[0].avgBuyins).toBeCloseTo(0.5);
   });
 
   it("handles an empty season", () => {
